@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""离线自测：不联网，验证解析 / 去重 / 选条 / 存档渲染。
+
+    python -m unittest discover -s tests -v
+"""
+
+import json
+import os
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+
+import fetch_news as fn  # noqa: E402
+
+
+def rss(items):
+    body = "".join(
+        f"<item><title>{t}</title><link>{l}</link>"
+        f"<description>{d}</description><pubDate>{p}</pubDate></item>"
+        for t, l, d, p in items
+    )
+    return f'<?xml version="1.0"?><rss version="2.0"><channel><title>t</title>{body}</channel></rss>'.encode("utf-8")
+
+
+def atom(items):
+    entries = "".join(
+        f'<entry><title>{t}</title><link rel="alternate" href="{l}"/>'
+        f"<summary>{d}</summary><updated>{u}</updated></entry>"
+        for t, l, d, u in items
+    )
+    return (f'<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">'
+            f"<title>t</title>{entries}</feed>").encode("utf-8")
+
+
+NOW = datetime.now(timezone.utc)
+RFC = lambda d: (NOW - d).strftime("%a, %d %b %Y %H:%M:%S +0000")
+
+
+class ParseTest(unittest.TestCase):
+    def test_rss(self):
+        data = rss([("芯片出口新规落地", "http://a/1", "<p>摘要 <b>正文</b></p>", RFC(timedelta(hours=2)))])
+        items = fn.parse_feed(data)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["title"], "芯片出口新规落地")
+        self.assertIn("摘要", items[0]["summary"])
+        self.assertNotIn("<b>", items[0]["summary"])
+        self.assertIsNotNone(items[0]["published"])
+
+    def test_atom(self):
+        data = atom([("储能招标放量", "http://b/2", "摘要", NOW.isoformat().replace("+00:00", "Z"))])
+        items = fn.parse_feed(data)
+        self.assertEqual(items[0]["link"], "http://b/2")
+        self.assertIsNotNone(items[0]["published"])
+
+
+class DedupeTest(unittest.TestCase):
+    def test_merges_same_event(self):
+        e1 = {"title": "央行下调存款准备金率 0.5 个百分点", "link": "http://a", "summary": "长" * 50,
+              "published": NOW, "source_name": "A", "weight": 0.95, "domain": "finance", "source_type": "official"}
+        e2 = {"title": "央行下调存款准备金率0.5个百分点", "link": "http://b", "summary": "短",
+              "published": NOW, "source_name": "B", "weight": 0.7, "domain": "finance", "source_type": "media"}
+        out = fn.dedupe([e1, e2], 0.75)
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]["source_name"], "A")            # 保留高权重
+        self.assertEqual(out[0]["cross_confirmed"][0]["source"], "B")
+
+    def test_keeps_distinct(self):
+        a = {"title": "光伏组件价格下跌", "link": "1", "summary": "", "published": NOW, "weight": 0.8}
+        b = {"title": "地方债置换额度上调", "link": "2", "summary": "", "published": NOW, "weight": 0.8}
+        self.assertEqual(len(fn.dedupe([a, b])), 2)
+
+
+class SelectTest(unittest.TestCase):
+    def build(self):
+        rows = [
+            ("国际事件一", "international", 0.9),
+            ("国际事件二", "international", 0.9),
+            ("财经事件一", "finance", 0.9),
+            ("科技事件一", "tech", 0.9),
+            ("国内事件一", "domestic", 0.9),
+            ("科技事件二", "tech", 0.5),
+        ]
+        return [{"title": t, "link": t, "summary": "", "published": NOW - timedelta(hours=1),
+                 "weight": w, "domain": d, "source_name": t, "source_type": "media",
+                 "cross_confirmed": []} for t, d, w in rows]
+
+    def test_domain_coverage(self):
+        sel = {"per_report": 5, "domains_required": ["international", "finance", "tech", "domestic"]}
+        picked, gaps = fn.select(self.build(), sel)
+        self.assertEqual(len(picked), 5)
+        self.assertEqual(gaps, [])
+        self.assertEqual({p["domain"] for p in picked},
+                         {"international", "finance", "tech", "domestic"})
+
+    def test_gap_reported(self):
+        entries = [e for e in self.build() if e["domain"] != "domestic"]
+        sel = {"per_report": 5, "domains_required": ["international", "finance", "tech", "domestic"]}
+        picked, gaps = fn.select(entries, sel)
+        # 空缺领域由其他领域补位，同时必须记录空缺说明
+        self.assertEqual(gaps, ["domestic"])
+        self.assertEqual(len(picked), 5)
+        self.assertNotIn("domestic", {p["domain"] for p in picked})
+
+
+class StaleFilterTest(unittest.TestCase):
+    def test_old_dropped(self):
+        e = {"title": "旧闻", "published": NOW - timedelta(hours=72), "summary": "", "weight": 0.5}
+        kept, dropped = fn.filter_entries([e], {"max_age_hours": 36})
+        self.assertEqual((len(kept), dropped), (0, 1))
+
+    def test_blacklist(self):
+        e = {"title": "某公司招聘启事", "published": NOW, "summary": "", "weight": 0.5}
+        kept, _ = fn.filter_entries([e], {"max_age_hours": 36, "keyword_blacklist": ["招聘"]})
+        self.assertEqual(len(kept), 0)
+
+
+class PayloadTest(unittest.TestCase):
+    def test_md_and_json(self):
+        picked = [{"title": "标题", "link": "http://x", "source_name": "源", "source_type": "wire",
+                   "domain": "tech", "published": NOW, "summary": "摘要", "paid": False,
+                   "cross_confirmed": [{"source": "另一家", "title": "t", "link": "l"}]}]
+        payload = fn.to_payload(picked, {}, ["domestic"], "2026-12-10")
+        self.assertEqual(payload["count"], 1)
+        self.assertTrue(any("domestic" in n for n in payload["selection_notes"]))
+        md = fn.render_md(payload)
+        self.assertIn("# 日报候选 · 2026-12-10", md)
+        self.assertIn("交叉确认：另一家", md)
+        json.dumps(payload, ensure_ascii=False)  # 可序列化
+
+
+class ConfigTest(unittest.TestCase):
+    def test_fallback_yaml(self):
+        text = """
+# 顶部注释
+defaults:
+  timeout: 15          # 行尾注释
+  user_agent: "a/b (c)"
+sources:
+  - id: s1
+    name: 源一
+    domain: tech
+    paid: false
+    weight: 0.8
+  - id: s2
+    name: 源二
+    domain: finance
+    paid: true
+    weight: 0.9
+selection:
+  per_report: 5
+  domains_required:
+    - tech
+    - finance
+"""
+        cfg = fn.parse_simple_yaml(text)
+        self.assertEqual(cfg["defaults"]["timeout"], 15)
+        self.assertEqual(cfg["defaults"]["user_agent"], "a/b (c)")
+        self.assertEqual(len(cfg["sources"]), 2)
+        self.assertEqual(cfg["sources"][0]["name"], "源一")
+        self.assertFalse(cfg["sources"][0]["paid"])
+        self.assertTrue(cfg["sources"][1]["paid"])
+        self.assertEqual(cfg["selection"]["domains_required"], ["tech", "finance"])
+
+
+if __name__ == "__main__":
+    unittest.main()

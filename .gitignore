@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 本地产出：存档是个人数据，不进版本库（保留目录结构）
+archive/daily/*
+archive/weekly/*
+archive/monthly/*
+!archive/daily/.gitkeep
+!archive/weekly/.gitkeep
+!archive/monthly/.gitkeep
+
+# 本地配置（含个人订阅源）
+config/sources.yaml
+
+# 预览 / 临时文件
+_preview*
+*.tmp
+.DS_Store
+Thumbs.db

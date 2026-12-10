@@ -1,0 +1,113 @@
+# 信息源配置模板 —— 复制为 sources.yaml 后修改
+#
+# 规则（见 references/00-数据采集与存档.md）：
+#   1. 每个领域至少 2 个「独立」来源，转引自同一家通讯社的不算独立。
+#   2. 优先 RSS/Atom 或官方 API；无 RSS 才考虑网页抓取，且必须遵守 robots.txt。
+#   3. 不抓登录内容、不绕付费墙、请求间隔 >= 1 秒。
+#
+# 字段：
+#   id          唯一标识，脚本用它做归组
+#   name        展示名称（会出现在日报「信源：」行）
+#   type        wire(通讯社) / media(主流媒体) / official(官方) / industry(行业机构) / blog(自媒体)
+#   lang        zh / en / other
+#   domain      international / finance / tech / domestic  ← 决定 5 条如何分配
+#   url         RSS/Atom 地址
+#   paid        true 表示内容在付费墙后（脚本只取标题与摘要，不取正文）
+#   weight      0.0-1.0，人工设定的可信度权重，用于去重时保留哪一条
+#   interval    该源的抓取间隔（秒），不得小于 1
+
+defaults:
+  timeout: 15
+  interval: 1.0
+  user_agent: "news-analysis-skill/0.1 (+https://github.com/<your-name>/news-analysis-skill)"
+
+sources:
+  # ---------- 国际 ----------
+  - id: reuters-world
+    name: Reuters World
+    type: wire
+    lang: en
+    domain: international
+    url: https://feeds.reuters.com/reuters/worldNews
+    paid: false
+    weight: 0.95
+
+  - id: bbc-world
+    name: BBC World
+    type: media
+    lang: en
+    domain: international
+    url: https://feeds.bbci.co.uk/news/world/rss.xml
+    paid: false
+    weight: 0.9
+
+  # ---------- 金融 / 财经 ----------
+  - id: ft-global
+    name: Financial Times
+    type: media
+    lang: en
+    domain: finance
+    url: https://www.ft.com/rss/home
+    paid: true
+    weight: 0.9
+
+  - id: pbc-news
+    name: 中国人民银行
+    type: official
+    lang: zh
+    domain: finance
+    url: http://www.pbc.gov.cn/rss.xml
+    paid: false
+    weight: 1.0
+
+  # ---------- 科技 ----------
+  - id: techcrunch
+    name: TechCrunch
+    type: media
+    lang: en
+    domain: tech
+    url: https://techcrunch.com/feed/
+    paid: false
+    weight: 0.8
+
+  - id: arxiv-cs-ai
+    name: arXiv cs.AI
+    type: industry
+    lang: en
+    domain: tech
+    url: http://export.arxiv.org/rss/cs.AI
+    paid: false
+    weight: 0.75
+
+  # ---------- 国内 ----------
+  - id: xinhua-finance
+    name: 新华社财经
+    type: wire
+    lang: zh
+    domain: domestic
+    url: http://www.news.cn/fortune/news_fortune.xml
+    paid: false
+    weight: 0.95
+
+  - id: caixin
+    name: 财新网
+    type: media
+    lang: zh
+    domain: domestic
+    url: https://www.caixin.com/rss/all.xml
+    paid: true
+    weight: 0.9
+
+# 选条规则（脚本按此执行）
+selection:
+  per_report: 5                     # 日报固定 5 条
+  domains_required:                 # 每领域至少 1 条
+    - international
+    - finance
+    - tech
+    - domestic
+  dedupe_similarity: 0.75           # 标题相似度阈值，超过即视为同一事件
+  max_age_hours: 36                 # 超过时长的视为旧闻
+  keyword_blacklist:                # 明显非新闻的条目
+    - 招聘
+    - 广告

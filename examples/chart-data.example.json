@@ -1,0 +1,38 @@
+{
+  "_readme": "示例图表数据。字段含义见 references/40-可视化.md；真实使用时由 Agent 从周报 1.1/1.4 与月报第 3/5/6 节抽出填进来。",
+  "weekly": {
+    "weeks": ["W45", "W46", "W47", "W48"],
+    "trends": [
+      { "name": "AI 芯片出口管制", "levels": [1, 1, 2, 3] },
+      { "name": "储能招标放量", "levels": [1, 2, 2, 2] },
+      { "name": "地方债置换节奏", "levels": [2, 3, 2, 1] }
+    ],
+    "signals": [
+      { "name": "芯片出口新规", "novelty": 5, "impact": 4, "actionability": 3, "source_quality": 5 },
+      { "name": "储能招标放量", "novelty": 3, "impact": 4, "actionability": 4, "source_quality": 4 },
+      { "name": "电价机制调整", "novelty": 2, "impact": 4, "actionability": 3, "source_quality": 4 },
+      { "name": "地方债置换", "novelty": 1, "impact": 5, "actionability": 2, "source_quality": 5 },
+      { "name": "某厂裁员传闻", "novelty": 3, "impact": 2, "actionability": 1, "source_quality": 2 },
+      { "name": "航运运价异动", "novelty": 4, "impact": 3, "actionability": 2, "source_quality": 3 }
+    ],
+    "note": "读图结论：芯片出口管制一周内从弱信号升到既定趋势，下周指标登记优先保留；地方债置换已回落。"
+  },
+  "monthly": {
+    "months": ["2026-09", "2026-10", "2026-11"],
+    "trends": [
+      { "id": "T1", "name": "AI 基础设施资本周期", "values": [5, 4, 4, 5] },
+      { "id": "T2", "name": "储能装机成本拐点", "values": [3, 2, 5, 4] }
+    ],
+    "industries": [
+      { "name": "AI 算力", "scores": [3.2, 3.9, 4.5], "rank": 1, "rank_change": 1 },
+      { "name": "储能", "scores": [3.0, 3.4, 4.0], "rank": 2, "rank_change": 2 },
+      { "name": "光伏制造", "scores": [3.6, 3.1, 2.7], "rank": 4, "rank_change": -2 },
+      { "name": "跨境电商", "scores": [2.8, 2.9, 3.1], "rank": 3, "rank_change": 0 }
+    ],
+    "scenarios": [
+      { "name": "AI 基础设施资本周期", "probs": { "基准": 55, "乐观": 20, "悲观": 17, "黑天鹅": 8 } },
+      { "name": "储能装机成本拐点", "probs": { "基准": 50, "乐观": 25, "悲观": 18, "黑天鹅": 7 } }
+    ],
+    "note": "读图结论：T1 面积大但不确定性高，情景分析必须写黑天鹅；光伏制造连续两期下滑，需单列跌出原因。"
+  }
+}
