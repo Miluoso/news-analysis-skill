@@ -11,10 +11,9 @@ archive/monthly/*
 !archive/daily/.gitkeep
 !archive/weekly/.gitkeep
 !archive/monthly/.gitkeep
-# 真实运行记录，作为闭环证据保留在仓库里
+# 最新一期三层报告保留在仓库，历史运行不入库
 !archive/daily/2026-12-10.md
 !archive/daily/2026-12-10.json
-!archive/daily/2026-12-10-sources-run3.json
 !archive/weekly/weekly-2026-W50.md
 !archive/monthly/monthly-2026-12.md
 

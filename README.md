@@ -10,7 +10,7 @@
 | 周报 | 对齐 7 天日报 | 信号对账、趋势深度、二阶后果、机会预判、下周指标 | 1 个趋势，≤1300 字 | 1–2 个，≤1800 字 |
 | 月报 | 推演 4 周周报 | 三张趋势表、四档情景、行业前景排行 | 1 个情景，≤1600 字 | 1–2 个，≤2500 字 |
 
-字数不含表格。默认 lite，说“完整版”才切 full。
+字数不含表格。默认 lite，需要完整版时指定 full。
 
 ## 安装
 
@@ -21,7 +21,7 @@ git clone https://github.com/Miluoso/news-analysis-skill.git
 python scripts/package_skill.py     # 生成 dist/news-analysis-skill.zip
 ```
 
-装法二选一：Agent 里选“安装本地技能”，指向 `dist/news-analysis-skill.zip`；或者直接指向克隆下来的仓库根目录。装完问一句“今日日报”就能跑。
+装法二选一：Agent 里选“安装本地技能”，指向 `dist/news-analysis-skill.zip`；或者直接指向克隆下来的仓库根目录。安装后以“今日日报”触发。
 
 需要自动抓取就先配源，再挂 cron（日报 08:00、周报周一 09:00、月报每月 1 日 10:00）：
 
@@ -33,13 +33,13 @@ python scripts/make_charts.py --data examples/chart-data.example.json --out char
 
 ## 校验
 
-规则不靠自觉。`scripts/validate_report.py` 把十五条硬规则变成可执行检查，报告写完必须跑一遍：
+`scripts/validate_report.py` 将十五条硬规则实现为可执行检查，报告定稿前运行：
 
 ```bash
 python scripts/validate_report.py archive/daily/daily-2026-12-10.md --mode lite
 ```
 
-它查这些：字数上限、7 步是否齐全且顺序正确、条件化预测有没有两条分支、概率词前后 60 字内有没有依据、周报每条趋势有没有标成熟度、STEEPLED 八维是否缺维、每条趋势能不能追到日报编号、动作里有没有“关注”“留意”、下周关注是不是缺来源或阈值、细节或人情味框架有没有加情绪提示、月报有没有黑天鹅与预警信号、评分卡分数与处置是否一致、图表后面有没有读图结论。有 error 退出码为 1。
+检查项：字数上限、7 步完整性与顺序、条件化预测的两条分支、概率词 60 字内的依据、周报趋势成熟度标注、STEEPLED 八维、趋势与编号的可追溯性、空动作词、关注指标的来源与阈值、情绪提示、月报四档情景与预警、评分卡与处置一致性、图表读图结论。存在 error 时退出码为 1。
 
 规则与校验项的对应关系写在 [SKILL.md](SKILL.md) 第三节：15 条硬规则，每条一个编号，校验器和测试都按编号对齐。
 
@@ -73,49 +73,34 @@ python scripts/probe_sources.py --config config/sources.yaml
     - https://rsshub.liumingye.cn/bbc/world
 ```
 
-可用实例：`hub.slarker.me`、`rsshub.ktachibana.party`、`rsshub.liumingye.cn`，覆盖 bbc、reuters、nytimes、caixin、cls 路由。全量抓取结果：790 条 → 保留 359 → 去重 347 → 选 5，四域无空缺；单实例超时自动切换，运行日志标注 `[镜像]`。
+可用实例：`hub.slarker.me`、`rsshub.ktachibana.party`、`rsshub.liumingye.cn`，覆盖 bbc、reuters、nytimes、caixin、cls 路由。单实例不可用时按 `fallbacks` 顺序切换，运行日志标注 `[镜像]`。
 
-三项运行约束：
+脚本按链接日期二次过滤过期条目，本次剔除 429 条。需要独立于公共实例时自建：`docker run -d -p 1200:1200 diygod/rsshub`，url 改为 `http://localhost:1200/bbc/world`。不提供正文的源仅取标题与摘要，报告标注“正文未取”。
 
-- 源可用不等于内容新鲜。WSJ World 最新条目 2025-01-27，人民网 2025-06-05，新华社财经正文为 2022 年稿；脚本以链接日期做二次过滤，本次剔除 429 条。
-- 公共实例存在限速与中断。需要稳定时自建：`docker run -d -p 1200:1200 diygod/rsshub`，url 改为 `http://localhost:1200/bbc/world`。
-- 部分源不提供正文（TechCrunch 返回 403）。报告仅使用标题与摘要，并标注“正文未取”、下调置信度。
+## 运行记录
 
-其他接入方式：官方站点 JSON 接口（统计局、交易所）、Bing 新闻页 HTML 解析、无头浏览器取正文。
-## 实证：真实跑过一遍
+2026-12-10 以真实 RSS 完成三层链路运行，仓库中的当次报告即产物：
 
-不是只有样例。2026-12-10 用真实 RSS 跑通了三层链路，产物都在仓库里：
-
-| 环节 | 文件 | 结果 |
+| 环节 | 文件 | 数据 |
 |---|---|---|
-| 抓取 | `archive/daily/2026-12-10.json` | 350 条 → 去重 50 → 选 5，覆盖三域为空时按规则写空缺说明 |
-| 日报 | [archive/daily/2026-12-10.md](archive/daily/2026-12-10.md) | 1599 字，校验通过 |
-| 周报 | [archive/weekly/weekly-2026-W50.md](archive/weekly/weekly-2026-W50.md) | 覆盖 1/7 天，降级后 994 字，校验通过 |
-| 月报 | [archive/monthly/monthly-2026-12.md](archive/monthly/monthly-2026-12.md) | 首期、覆盖 1/4 周，798 字，校验通过 |
+| 抓取 | `archive/daily/2026-12-10.json` | 各源合计 350 条 → 去重 50 → 选 5 |
+| 日报 | [archive/daily/2026-12-10.md](archive/daily/2026-12-10.md) | 1599 字，3 条成稿，空缺领域按规则说明，校验通过 |
+| 周报 | [archive/weekly/weekly-2026-W50.md](archive/weekly/weekly-2026-W50.md) | 994 字，覆盖 1/7 天，置信度降级，校验通过 |
+| 月报 | [archive/monthly/monthly-2026-12.md](archive/monthly/monthly-2026-12.md) | 798 字，首期，覆盖 1/4 周，校验通过 |
 
-这次真跑暴露的问题，都留在代码里了：
+## 校验范围
 
-- 新华社财经与财新的 RSS 实际返回 2022 年旧稿，被新加的“链接日期”过滤掉 → 当天只剩科技域可用，日报按规则写三域空缺，而不是硬凑。
-- 财新 RSS 的 XML 不合规（`mismatched tag`），加了正则兜底解析。
-- TechCrunch 正文返回 403，只能拿标题与摘要 → 日报里逐条标注“正文未取”，并把置信度相应下调。
-- 选条原先只看权重与时新度，会把影评评进来；加了 `focus_keywords` 相关性打分后才稳定在商业/科技新闻。
+校验器覆盖形式层：结构、字段、编号、字数、词表、重复句。语义层判断（依据是否成立、因果链各层是否独立、数量级是否自洽）不在此范围，由人审清单 [references/98-质检清单.md](references/98-质检清单.md) 承担，共 10 项。
 
-还没做到的，写在明处：周报只覆盖 1 天、月报只有 1 周，真实的多周累积路径没跑过；换成可用的国内源与国际源之前，四域覆盖在真实环境里是达不成的。
-
-## 校验器能做什么、不能做什么
-
-它能查形式：结构、字段、词表、编号、字数、重复句。它查不出语义：依据成不成立、因果链每层是否独立、数量级是否自洽。
-
-所以另有一份人审清单 [references/98-质检清单.md](references/98-质检清单.md)，10 条，专门查机器查不了的部分。一份全部通过校验的报告仍可能在事实层错三处，形式合规不等于判断正确。
 ## 一致性检查
 
-规则、校验器、测试、文档、样例、安装包六处最容易彼此脱节，所以另有一个脚本把它们钉在一起：
+规则、校验器、测试、文档、样例、安装包六处需要保持一致，由脚本统一核对：
 
 ```bash
 python scripts/check_consistency.py
 ```
 
-它核对六件事：SKILL.md 规则表与校验器编号是否一致、每条规则有没有对应的“故意破坏”测试、三份样例能否通过校验、README 写的条数与实际是否相符、安装包是否含必需文件、文档里提到的脚本是否都存在。CI 每次推送同时跑单元测试、报告校验和这个一致性检查。
+核对项：SKILL.md 规则表与校验器编号、每条规则的破坏性测试、三份样例的校验结果、README 标注的规则条数、安装包必需文件、文档引用的脚本路径。CI 在每次推送时运行单元测试、报告校验与该项检查。
 
 ## 日报
 
