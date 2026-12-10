@@ -2,11 +2,33 @@
 
 Five stories a day become a daily note. Seven daily notes reconcile into a weekly. Four weeklies become a monthly. Each layer has a fixed structure and a length limit, and no layer is written without the one below it.
 
-| | What it does | Output | Limit |
-|---|---|---|---|
-| Daily | Break down 5 stories | 7 steps per story + cross-story assessment + career impact + two other groups | 1,800 chars |
-| Weekly | Reconcile 7 daily notes | signal tables, deep trend analysis, second-order consequences, opportunity scan, next-week indicators | 1,800 chars |
-| Monthly | Push 4 weeklies into scenarios | three trend tables, four scenarios, industry ranking, cumulative career impact | 2,500 chars |
+| | What it does | Output | lite (default) | full |
+|---|---|---|---|---|
+| Daily | Break down the day's stories | 7 steps each + cross-story assessment + career impact | 3 stories, ≤1,600 chars | 5 stories, ≤1,900 chars |
+| Weekly | Reconcile 7 daily notes | signal tables, deep trend, second-order consequences, opportunities, next-week indicators | 1 trend, ≤1,300 chars | 1–2 trends, ≤1,800 chars |
+| Monthly | Push 4 weeklies into scenarios | three trend tables, four scenarios, industry ranking | 1 scenario, ≤1,600 chars | 1–2 scenarios, ≤2,500 chars |
+
+Character counts exclude tables.
+
+## Install
+
+The repository root is the skill (`SKILL.md` plus `references/` and `scripts/`). A packaged zip is built with:
+
+```bash
+python scripts/package_skill.py     # writes dist/news-analysis-skill.zip
+```
+
+Point your agent's "install local skill" at the zip or at the cloned folder, then ask for a daily report.
+
+## Validation
+
+Rules are not left to good intentions. `scripts/validate_report.py` turns the eight hard rules into executable checks and must run before a report is stored:
+
+```bash
+python scripts/validate_report.py archive/daily/daily-2026-12-10.md --mode lite
+```
+
+It checks length limits, the seven steps and their order, evidence behind every probability, all eight STEEPLED dimensions, traceability to story IDs, banned filler actions, indicator rows missing a source or threshold, the monthly black swan, scorecard-to-action consistency, and whether each chart has a reading note. Errors exit non-zero; CI runs the same script on the sample reports.
 
 ## Daily
 
