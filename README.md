@@ -1,65 +1,55 @@
 # 新闻分析 Skill
 
-每天读 5 条新闻，写一份日报；周末把 7 天日报合成周报；月末把 4 周周报合成月报。周报不离开日报凭空写，月报也不离开周报。
+5 条新闻写成日报，7 天日报合成周报，4 周周报合成月报。三层逐级收窄，每个判断都能回到具体的某条新闻。
 
-这是一个给 AI Agent 用的指令框架，Claude Skills、OpenClaw、LobsterAI 都能装。日报拆成 7 步，周报扫 STEEPLED 八维，月报出三张表和四档情景，另外各有一个固定模块处理职业影响和行业前景。
+## 包含什么
 
-## 读新闻值在哪
+| 模块 | 内容 |
+|---|---|
+| 日报 | 5 条新闻（国际、财经、科技、国内各至少 1 条，第 5 条给当日影响层级最高的），单条 7 步拆解，5 条整体评估，职业影响 |
+| 周报 | 主导主题、信号升级与消退、跨域收敛标记、信号评分卡、趋势深度分析、二阶后果推演、机会预判、下周指标登记 |
+| 月报 | 趋势总览表、走势轨迹表、多维评分矩阵、四档情景、行业前景排行、职业影响累计 |
+| 职业影响 | 三问映射判断、传导路径与强度、1 个月内可执行的动作 |
+| 行业前景 | 政策、技术、需求、资本四维评分，减去合规扣分，按月排名并对比上期 |
+| 可视化 | 周报 2 张图（趋势强度轨迹、信号评分卡），月报 3 张图（多维雷达、行业走势、情景概率） |
 
-- 政策文本、监管处罚、财报指引落到收入和岗位上的时间，通常比媒体报道晚几个月。中间这段时间可以拿来准备。
-- 标题谁都看得到，难的是判断这件事会不会顺着供应链传到自己的行业。
-- 一件事往往有第二层、第三层后果。停在第一层，手里只剩下情绪。
-- 日报存下来，周报能对比上周，月报能对比上月。攒够几期就有了自己的基线。
-- 报道用什么框架组织，会影响你产生什么反应。知道框架怎么搭的，能分清哪些反应来自报道本身。
+日报单条 7 步固定为：信源可信度、事实剥离、影响层级与概率、驱动归因、报道框架、群众反映、后续判断与行动。
 
-## 跟别的新闻总结有什么不同
+## 特点
 
-- 顺序是固定的。每条新闻走完 7 步才算写完，概率必须给出依据，给不出就写“无法评估”；不允许写“关注”“留意”这类不落地的动作。
-- 结论要能追溯。周报里每条趋势都得指回某天的某条新闻，指不回去就删掉。
-- 会主动找反证。周报的每条趋势都要过一遍 ACH：列两三个互相竞争的假设，看哪个被推翻的证据最少。STEEPLED 八维一维都不能跳，“无显著关联”也要写理由。
-- 允许说“没关系”。职业影响先问三个问题，三个都答“否”就停，不硬编传导链。
-- 图只画有分数的。周报两张，月报两到三张；数据不够就写“暂缓出图”，不凑数。
-- 语气可以换。纪实、反问、比喻、推演四种，只改表达方式，分析维度不动。
+- 步骤顺序固定，不合并、不跳步。单条超过 220 字要压缩到 220 字以内。
+- 结论可追溯。周报和月报里的每条趋势必须指回日报新闻编号，指不回去的整段删除。
+- 用证伪代替证实。周报对每条趋势列 2 到 3 个竞争性假设（结构性转变、短期噪音、被误读），保留被推翻证据最少的那个。
+- STEEPLED 八维全扫。社会、技术、经济、环境、政治、法律、伦理、人口统计，标“无显著关联”也要写理由，不退回五维 STEEP。
+- 概率必须带依据。写不出先例、量化信号或时间表的，直接写“概率无法评估”，不许给孤立数字。
+- 动作必须是动词。禁用“关注”“留意”“保持敏感”，只接受暂缓、锁定、切换、储备一类可执行动作。
+- 允许说没关系。职业影响先过三个映射问题，全答“否”就停下，不编造传导链。
+- 图表只画有分数的维度。数据不足时写“暂缓出图”，不拿空图凑版面。
+- 输出按固定文件名存档，供下一层读取。周报不重新分析新闻，月报不重新分析周报。
 
-## 适合谁
+## 输出示例
 
-- 每周要对内对外做判断的人：产品、供应链、战略、投资、BD、行业研究。
-- 想把周报写成有依据的东西，而不是一堆链接的人。
-- 打算长期跑一条简报流水线的人。存档会自己长成基线。
-
-## 三层节奏
-
-| 报告 | 输入 | 交付 | 篇幅 |
-|---|---|---|---|
-| 日报 | 当日 5 条新闻，覆盖四个领域 | 单条 7 步拆解 + 整体评估 + 职业影响 + 其他群体简析 | ≤1800 字 |
-| 周报 | 过去 7 天日报存档 | 信号对账 + 趋势深度（STEEPLED 八维 + ACH）+ 二阶后果（Futures Wheel）+ 机会预判 + 下周指标登记 | ≤1800 字 |
-| 月报 | 过去 4 周周报存档 | 三张趋势表 + 框架判断 + 四档情景（含黑天鹅）+ 行业前景排行 + 职业累计 | ≤2500 字 |
-
-## 报告长这样
-
-周报出两张图，月报出两到三张。图里的数字都来自报告正文，没有额外估算。
-
-趋势强度轨迹：X 轴是周次，Y 轴是弱信号、强信号、既定趋势三档，实心大点是强度跨级变化的那一周。
+趋势强度轨迹：X 轴周次，Y 轴弱信号 / 强信号 / 既定趋势，实心大点是强度跨级的那一周。
 
 ![趋势强度轨迹](charts/weekly_trend.svg)
 
-信号评分卡：X 轴影响，Y 轴新颖性，气泡大小是可行动性，右上角那几个优先展开。
+信号评分卡：X 轴影响，Y 轴新颖性，气泡大小是可行动性。
 
 ![信号评分卡](charts/weekly_scorecard.svg)
 
-多维评分雷达：只画进入情景分析的趋势。
+多维雷达：只画进入情景分析的趋势，四轴为影响程度、不确定性、传导速度、波及广度。
 
 ![多维评分雷达](charts/monthly_radar.svg)
 
-行业前景走势：线尾标着行业名、本期排名和分数。
+行业前景走势：线尾标行业名、本期排名与分数。
 
 ![行业前景走势](charts/monthly_industry.svg)
 
-情景概率分布：四档情景堆在一行里，黑天鹅只有 7% 也画出来。
+情景概率：基准、乐观、悲观、黑天鹅四档堆叠，黑天鹅不足 10% 也要画。
 
 ![情景概率分布](charts/monthly_scenario.svg)
 
-完整样例：[日报](examples/daily-2026-12-10.md) · [周报](examples/weekly-2026-W48.md) · [月报](examples/monthly-2026-11.md)
+完整样例：[日报](examples/daily-2026-12-10.md)、[周报](examples/weekly-2026-W48.md)、[月报](examples/monthly-2026-11.md)。
 
 ## 快速开始
 
@@ -67,20 +57,14 @@
 git clone https://github.com/Miluoso/news-analysis-skill.git
 ```
 
-1. 把 `SKILL.md` 放进 Agent 的 skills 目录（Claude Code 是 `~/.claude/skills/news-analysis/`；LobsterAI、OpenClaw 走“我的技能 → 安装本地文件夹”）。
-2. 把 `config/sources.example.yaml` 拷一份改名 `config/sources.yaml`，填自己的信息源。每类至少两个独立来源，转引自同一家通讯社的不算两个。
-3. 直接用中文下指令：
-
-```
-今日日报
-本周周报（读取 archive/daily/ 最近 7 天）
-本月月报（读取 archive/weekly/ 最近 4 周）
-```
-
-4. 想定时跑，把 `scripts/fetch_news.py` 挂到 cron：日报 08:00，周报周一 09:00，月报每月 1 日 10:00。脚本负责抓取、去重、按领域挑 5 条，Agent 读存档写报告。
+1. 把 `SKILL.md` 放进 Agent 的 skills 目录。
+2. 复制 `config/sources.example.yaml` 为 `config/sources.yaml`，填信息源。每类至少 2 个独立来源，转引自同一家通讯社的不算两个。
+3. 用中文下指令：`今日日报`、`本周周报`、`本月月报`。
+4. 需要定时，把抓取脚本挂到 cron，日报 08:00、周报周一 09:00、月报每月 1 日 10:00。
 
 ```bash
 python scripts/fetch_news.py --config config/sources.yaml --out archive/daily/2026-12-10.json
+python scripts/make_charts.py --data examples/chart-data.example.json --out charts/
 ```
 
 ## 目录
@@ -93,7 +77,7 @@ news-analysis-skill/
 │   ├── 10-日报.md                 # 单条 7 步 + 整体评估 + 职业影响
 │   ├── 20-周报.md                 # 信号汇总、STEEPLED、ACH、Futures Wheel
 │   ├── 30-月报.md                 # 三表、四档情景、行业前景排行
-│   ├── 40-可视化.md               # 周报 2 图 + 月报 3 图的字段与配色
+│   ├── 40-可视化.md               # 图表字段与配色
 │   └── 90-框架来源.md             # 每个维度的理论出处
 ├── config/sources.example.yaml   # 信息源配置模板
 ├── scripts/
@@ -105,23 +89,53 @@ news-analysis-skill/
 └── archive/                      # daily/ weekly/ monthly/ 输出存档
 ```
 
-Python 3.8 以上。`fetch_news.py` 装了 PyYAML 就用 PyYAML 读配置，没装会退回内置的极简解析器，所以不装依赖也能跑。图表生成完全不用依赖。
+Python 3.8 以上。`fetch_news.py` 优先用 PyYAML 读配置，没装则用内置解析器。图表生成无第三方依赖。
 
 ```bash
 python -m unittest discover -s tests -v    # 10 项离线测试，不联网
-python scripts/make_charts.py --data examples/chart-data.example.json --out charts/
 ```
 
-## 几条硬规则的例子
+## 输出约束
 
-- 不写“可能上涨”。条件化预测必须有两条分支：A 发生走向是什么，A 没发生走向是什么。
-- 不写“关注”。动作要用动词开头：暂缓、锁定、切换、储备、核验。
-- 不写“信号很强”。要说清它落在哪一层，弱信号、强信号还是既定趋势，以及为什么在这一层。
-- 不画没分数的图。图表只承载评分卡、矩阵、情景概率里已有的数字，每张图下面配一句读图结论。
+- 篇幅：日报单条 220 字、整体评估 300 字、职业模块 250 字、其他群体 100 字；周报 1800 字；月报 2500 字。
+- 事实剥离不得混入评论，只有观点没有事实时须标注信息源性质。
+- 条件化预测必须有两条分支，不接受“未来可能上涨”这类表述。
+- 月报必须有黑天鹅情景，且每档情景都带早期预警信号和动态触发条件。
+- 首次月报的对比列写“—”，并注明无历史基线。
 
-## 免责声明
+---
 
-这套框架产出的是结构化的判断和可核查的推演过程，不构成投资、法律或职业决策建议。所有概率都是框架内的主观估计，看依据比看数字重要。
+## English
+
+5 stories a day become a daily note; 7 daily notes become a weekly; 4 weeklies become a monthly. Each layer narrows the previous one, and every claim traces back to a numbered story.
+
+**What it covers**
+
+| Module | Contents |
+|---|---|
+| Daily | 5 stories (international, finance, tech, domestic, plus the highest-impact one), 7 fixed steps per story, cross-story assessment, career impact |
+| Weekly | dominant themes, signal upgrades and decay, cross-domain convergence, signal scorecard, deep trend analysis, second-order consequences, opportunity scan, next-week indicators |
+| Monthly | trend overview, trajectory table, scoring matrix, four scenarios, industry outlook ranking, cumulative career impact |
+| Career | three mapping questions, transmission path with strength, one action doable within a month |
+| Industry | policy, technology, demand, capital scores minus compliance penalty, ranked month over month |
+| Charts | 2 per week (trend trajectory, scorecard), 3 per month (radar, industry trend, scenario probability) |
+
+The 7 daily steps: source credibility, fact extraction, impact level and probability, driver attribution, framing, public reaction, outlook and action.
+
+**Design rules**
+
+- Fixed step order; steps are never merged or skipped. One story stays within 220 characters.
+- Traceability: every weekly or monthly trend must cite daily story IDs, or it gets deleted.
+- Falsification over confirmation: 2–3 competing hypotheses per trend, keep the one with the fewest refutations (ACH).
+- All eight STEEPLED dimensions are scanned; "no significant link" still needs a reason.
+- Probabilities require stated evidence; otherwise the output says "not assessable".
+- Actions must be verbs. "Pay attention" and "stay alert" are rejected.
+- The career module may answer "no relation" and stop instead of inventing a transmission chain.
+- Charts plot scored dimensions only; insufficient data means no chart.
+
+**Usage**
+
+Put `SKILL.md` into your agent's skills directory, copy `config/sources.example.yaml` to `config/sources.yaml`, then ask for `今日日报` / `本周周报` / `本月月报`. Python 3.8+; chart generation has no third-party dependencies.
 
 ## License
 
