@@ -13,9 +13,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: 离线自测（不联网）
+
+      - name: 离线自测（脚本 + 校验器）
         run: python -m unittest discover -s tests -v
+
+      - name: 报告校验（样例必须全部通过）
+        run: python scripts/validate_report.py examples/daily-2026-12-10.md examples/weekly-2026-W48.md examples/monthly-2026-11.md --mode lite
+
       - name: 图表可生成性检查
         run: |
           python scripts/make_charts.py --data examples/chart-data.example.json --out charts
           git diff --exit-code charts/ || (echo "图表产物与数据不一致，请本地重新生成" && exit 1)
+
+      - name: 打包 skill
+        run: python scripts/package_skill.py
