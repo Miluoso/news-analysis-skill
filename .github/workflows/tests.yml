@@ -1,0 +1,21 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 离线自测（不联网）
+        run: python -m unittest discover -s tests -v
+      - name: 图表可生成性检查
+        run: |
+          python scripts/make_charts.py --data examples/chart-data.example.json --out charts
+          git diff --exit-code charts/ || (echo "图表产物与数据不一致，请本地重新生成" && exit 1)
