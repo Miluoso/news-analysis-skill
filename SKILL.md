@@ -72,6 +72,7 @@ python scripts/validate_report.py archive/daily/daily-YYYY-MM-DD.md --mode lite
 | `references/95-文献依据.md` | 每个维度的依据与出处 |
 | `scripts/validate_report.py` | 硬规则校验（提交前必跑） |
 | `references/98-质检清单.md` | 机器查不了的语义复核，抽查用 |
+| `scripts/probe_sources.py` | 换网络或抓取失败时先体检信息源 |
 | `scripts/fetch_news.py` / `make_charts.py` | 抓取 / 出图 |
 
 真实运行记录：`archive/` 里有 2026-12-10 的日报、周报、月报各一份（真实抓取，覆盖不足处已声明）。安装：整个目录（含 eferences/、scripts/）放进 skills 目录即可；仓库 dist/news-analysis-skill.zip 是打包好的同一份。
