@@ -1,0 +1,65 @@
+# News analysis
+
+Five stories a day become a daily note. Seven daily notes reconcile into a weekly. Four weeklies become a monthly. Each layer has a fixed structure and a length limit, and no layer is written without the one below it.
+
+| | What it does | Output | Limit |
+|---|---|---|---|
+| Daily | Break down 5 stories | 7 steps per story + cross-story assessment + career impact + two other groups | 1,800 chars |
+| Weekly | Reconcile 7 daily notes | signal tables, deep trend analysis, second-order consequences, opportunity scan, next-week indicators | 1,800 chars |
+| Monthly | Push 4 weeklies into scenarios | three trend tables, four scenarios, industry ranking, cumulative career impact | 2,500 chars |
+
+## Daily
+
+**Picking the five.** At least one story each from international, finance, tech and domestic; the fifth goes to the highest-impact story of the day. Multiple reports of one event are merged into a single entry, keeping the most credible source and recording the rest as cross-confirmation. If a domain has nothing usable, the note says which domain filled the slot.
+
+**Seven steps per story, 220 characters each.**
+
+1. **Source and credibility** — name, source type (wire, mainstream, trade, self-published, single anonymous), a credibility call, and the single strongest reason from four tests: reliability (first-hand or relayed, correction record, identifiable author), information quality (checkable evidence, publication time matching the event, independent corroboration), independence (same origin as other entries), manipulability (forgery cost, availability of primary material). A single anonymous or low-credibility source forces "confidence: low" in step 7.
+2. **Fact extraction** — subject, time, action, quantified data, binding conditions. Statements with no funding or enforceable clause are tagged "no binding force"; vague dates such as "recently" are tagged "timeliness unverifiable".
+3. **Assessment** — impact level (market, industry, company or individual, judged by the number of decision units affected); expectation gap (actual vs expected, or "no anchor, limited / significant new information"); direction (positive, negative, neutral, with bullish or bearish noted); probability on a five-band scale (0–10%, 11–40%, 41–60%, 61–90%, 91–100%) with stated evidence — precedent, quantitative signal, official timetable. Without evidence the output reads "probability not assessable".
+4. **Driver attribution** — pick one of six drivers (policy, technology, market, geopolitics, social pressure, ethics) with a stated basis, and name the secondary factor ruled out.
+5. **Framing** — base frame (value, event, detail); up to two narrative types (responsibility, human interest, conflict, economic consequence, solution, ethics); explain how the headline and lead are built. Detail, human-interest or conflict framings trigger a mandatory note that the report may amplify emotional response.
+6. **Public reaction and trigger** — subject, attitude (sentiment split plus sample size where comment data exists, alongside stated position, which may differ), spread (platform and trend). When no discussion exists, state the nature of the source. Then mark trigger: yes or no, with at most two issue categories.
+7. **Outlook and action** — short-term direction, key variable, confidence, plus a time horizon (update, report, background, projection; projection drops confidence one level). Actions target 2–3 groups and start with a verb: hold, lock, switch, stock, verify. "Pay attention" is rejected.
+
+**Two other groups.** Under 100 characters, two groups, one line each: direction plus the single most important variable.
+
+**Cross-story assessment (300 characters, fixed order).** Common signal and its strength (three or more aligned is strong; two aligned, or three in one domain pointing different ways, is medium; one, or two opposed, is weak). Then three tiers: weak signal, strong signal, established trend. Then one overall direction from tighten, ease, diverge, stalemate, escalate, de-escalate, with supporting and constraining factors traced to story numbers. Then a conditional forecast with two branches. Then one opportunity and one risk.
+
+**Career impact (250 characters).** Three mapping questions first: does the job appear directly, is its industry directly affected, is a decision or income line tied to one of the outlooks. Three "no" answers stop the module with "no direct or reasonably inferable link". Otherwise: direct impact with evidence, indirect transmission with a path and strength (1–2 layers and quantifiable is strong, 2–3 medium, 3+ weak, and weak carries a warning not to use it alone), and one action doable within a month.
+
+## Weekly
+
+Aggregation of seven daily notes; no story is re-analysed. Fewer than five notes triggers an explicit coverage warning and lower confidence.
+
+1. **Signal tables** — dominant themes appearing three or more times, with counts, story IDs, strength and week-over-week change; upgrades and decays of last week's signals with this week's evidence, plus a check of last week's conditional forecast; cross-domain convergence across five domains, flagged as a resonance week when two or more turn abnormal, marker only, no forecast; and a scorecard on novelty, impact, source quality and actionability (1–5 each), where 14+ enters deep analysis, 10–13 gets a short note, 9 or less is logged only.
+2. **Deep trend analysis** (1–2 trends, 500 characters each) — maturity and trajectory, competing hypotheses (ACH: 2–3 hypotheses, each with the evidence that would refute it, keeping the least refuted), all eight STEEPLED dimensions with "no significant link" still requiring a reason, impact across five time bands with the 12–36 month band carrying confidence, three audience rings with magnitude, and actions at three horizons including monitored indicators with source, current value, threshold and review cadence.
+3. **Second-order consequences** — futures wheel: one first-order consequence per STEEPLED dimension, one or two second-order consequences from two of them, one third-order consequence with confidence. Every link must read "because A, possibly B"; links without a causal chain are deleted. Ends with two checks: which layer is easiest to overlook, and what watching only first-order effects would miss.
+4. **Opportunity scan** — up to two opportunities and two risks, each with an observable trigger (indicator, source, threshold) grounded in this week's evidence.
+5. **Next week** — two or three items, each with why it matters, the indicator, its source, the threshold and the review cadence.
+
+## Monthly
+
+1. **Three tables** — trend overview (first appearance, weeks present, strength track, end-of-month maturity, impact level, certainty, STEEPLED driver, direction); trajectory table for strengthening and new trends with the week where strength jumped and the event behind it; scoring matrix on impact, uncertainty, transmission speed and breadth, where impact ≥4 with uncertainty ≥3 enters scenario analysis, impact ≥4 with uncertainty ≤2 gets a direct call, and speed 5 with breadth ≥4 is forced into scenario analysis.
+2. **Framework judgement** (150 characters, four sentences) — dominant trend, biggest variable, what needs preparing first, next month's watch items and thresholds.
+3. **Four scenarios** — base 50–60%, optimistic 10–25%, pessimistic 10–25%, black swan under 10%. Each carries a description, early warning signals and a dynamic trigger. The black swan is mandatory and must explain how it invalidates the other three.
+4. **Industry ranking** — only industries touched by at least two stories or one trend. Policy, technology, demand and capital scored 1–5, minus a compliance penalty of 0–2; composite = mean of four minus penalty. A second table compares the previous two periods, the last period and this period, with the turning month; dropped industries are listed separately with a reason.
+5. **Career accumulation** — frequency of direct impact, the most frequent transmission path and how often it recurred, and whether last month's action was executed, with effect and obstacles.
+
+## Charts
+
+Two for the weekly (trend trajectory, signal scorecard), three for the monthly (multi-dimension radar, industry trend, scenario probability). Only scored dimensions are plotted, insufficient data means no chart, and every chart carries a one-line reading.
+
+![Trend trajectory](charts/weekly_trend.svg)
+
+## Run it
+
+```bash
+git clone https://github.com/Miluoso/news-analysis-skill.git
+cp config/sources.example.yaml config/sources.yaml
+python scripts/fetch_news.py --config config/sources.yaml --out archive/daily/2026-12-10.json
+```
+
+The fetch script reads RSS, deduplicates, picks five across domains and writes to `archive/daily`. Charts are generated with `python scripts/make_charts.py`. Specs live in `references/`, sample outputs in `examples/`.
+
+This is a skill for AI agents: drop `SKILL.md` into a skills directory and ask for a daily, weekly or monthly report.
