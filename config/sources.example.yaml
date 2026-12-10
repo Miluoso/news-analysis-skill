@@ -1,17 +1,10 @@
-# 信息源配置 —— 复制为 config/sources.yaml 后按需增删
+# 信息源配置
 #
-# 下面这组是 2026-12-10 在中国大陆家用网络下实测的结果（scripts/probe_sources.py 逐个体检）：
-#   可用 12/12，四个领域齐全。另记下 4 个"能连但停更"的源，别再当主力。
+# 字段：id 标识 / name 展示名 / type 类型 / lang 语种 / domain 领域
+#       url 主地址 / fallbacks 备用地址（按序尝试）/ paid 付费墙 / weight 权重
 #
-# 字段：
-#   id        唯一标识
-#   name      展示名称（会出现在日报「信源：」行）
-#   type      wire(通讯社) / media(主流媒体) / official(官方) / industry(行业机构) / blog(自媒体)
-#   lang      zh / en
-#   domain    international / finance / tech / domestic
-#   url       RSS/Atom 地址
-#   paid      true 表示付费墙后（只取标题与摘要）
-#   weight    0.0-1.0，人工设定的可信度权重，去重时保留权重高的那条
+# 镜像实例（RSSHub 公共节点，2026-12-10 实测可用）：
+#   hub.slarker.me · rsshub.ktachibana.party · rsshub.liumingye.cn
 
 defaults:
   timeout: 12
@@ -20,8 +13,6 @@ defaults:
 
 sources:
   # ---------- 国际 ----------
-  # BBC / Reuters / NYT 直连被墙，改走 RSSHub 公共实例（第三方镜像），三个实例互为备用。
-  # 2026-12-10 实测：bbc/world 37 条、reuters/world 20 条、nytimes/world 10 条。
   - id: bbc
     name: BBC News
     type: media
@@ -67,7 +58,6 @@ sources:
     paid: false
     weight: 0.85
 
-  # 备用：中国官媒英文版，可访问性好，但立场需要交叉验证后再用
   - id: cgtn
     name: CGTN
     type: media
@@ -185,34 +175,9 @@ sources:
     paid: false
     weight: 0.8
 
-# ---------------- 实测记录（2026-12-10，中国大陆家用网络） ----------------
-# 能连但停更，别当主力：
-#   WSJ World News  最新 2025-01-27
-#   人民网           最新 2025-06-05
-#   新华社财经       条目无发布时间，正文多为 2022 年旧稿
-#
-# 连不上（超时 / SSL / 404 / XML 损坏）：
-#   Reuters、BBC、Al Jazeera、DW、NYT、Guardian、日本时报、Google News
-#   GDELT API（TLS handshake 失败）
-#   36 氪（返回 HTML 而非 RSS）、新浪财经（HTML）、网易（空）、证券时报（404）、
-#   财联社（404）、澎湃 feedx 镜像（不可达）、虎嗅（证书校验失败）、NHK World（超时）
-#
-# 第三方镜像（RSSHub 公共实例）2026-12-10 实测可用：
-#   hub.slarker.me          ✓ bbc/reuters/nytimes/caixin/cls
-#   rsshub.ktachibana.party ✓ 同上
-#   rsshub.liumingye.cn     ✓ 同上
-#   rsshub.app、rsshub.rssforever.com、hub.injahow.cn、rsshub.pseudoyu.com 等不可达
-# 直连被墙的源，把 url 写成镜像地址、其余实例写进 fallbacks；脚本失败会自动换下一个。
-#
-# 换网络环境后先跑：python scripts/probe_sources.py --config config/sources.yaml
-
 selection:
   per_report: 5
-  domains_required:
-    - international
-    - finance
-    - tech
-    - domestic
+  domains_required: [international, finance, tech, domestic]
   dedupe_similarity: 0.75
   max_age_hours: 36
   focus_keywords:
@@ -255,4 +220,3 @@ selection:
     - 揭榜
     - 榜单
     - 颁奖
-    - 抽奖

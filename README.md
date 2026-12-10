@@ -43,25 +43,25 @@ python scripts/validate_report.py archive/daily/daily-2026-12-10.md --mode lite
 
 规则与校验项的对应关系写在 [SKILL.md](SKILL.md) 第三节：15 条硬规则，每条一个编号，校验器和测试都按编号对齐。
 
-## 信息源：被墙的走第三方镜像
+## 信息源
 
-不同网络下能连的源完全不同，所以别猜，跑一遍体检：
+先体检再抓取：
 
 ```bash
 cp config/sources.example.yaml config/sources.yaml
 python scripts/probe_sources.py --config config/sources.yaml
 ```
 
-2026-12-10 在中国大陆家用网络下体检：**16/16 可用，四域齐全**。
+2026-12-10 体检：16/16 可用，四域齐全。
 
-| 领域 | 可用源 | 备注 |
-|---|---|---|
-| 国际 | BBC、Reuters、纽约时报中文网、France 24、CGTN、Global Times | 前三者直连被墙，走 RSSHub 镜像 |
-| 财经 | 财新、财联社电报、华尔街见闻、东方财富 | 财新走镜像 |
-| 科技 | TechCrunch、钛媒体、The Verge | 直连可用 |
-| 国内 | 中国新闻网、新华社时政、界面新闻 | 直连可用 |
+| 领域 | 源 |
+|---|---|
+| 国际 | BBC、Reuters、纽约时报中文网、France 24、CGTN、Global Times |
+| 财经 | 财新、财联社电报、华尔街见闻、东方财富 |
+| 科技 | TechCrunch、钛媒体、The Verge |
+| 国内 | 中国新闻网、新华社时政、界面新闻 |
 
-**一键全连**：直接在配置里写镜像地址，其余实例写进 `fallbacks`，脚本按顺序试，任一成功即止：
+直连受限的源经 RSSHub 公共实例中转，主地址与备用地址并存，按序尝试：
 
 ```yaml
 - id: bbc
@@ -73,17 +73,15 @@ python scripts/probe_sources.py --config config/sources.yaml
     - https://rsshub.liumingye.cn/bbc/world
 ```
 
-实测可用的 RSSHub 公共实例：`hub.slarker.me`、`rsshub.ktachibana.party`、`rsshub.liumingye.cn`（bbc、reuters、nytimes、caixin、cls 路由都通）。不可达的：`rsshub.app`、`rsshub.rssforever.com`、`hub.injahow.cn`、`rsshub.pseudoyu.com`、`rss.shab.fun`、`rsshub.qufy.me`。
+可用实例：`hub.slarker.me`、`rsshub.ktachibana.party`、`rsshub.liumingye.cn`，覆盖 bbc、reuters、nytimes、caixin、cls 路由。全量抓取结果：790 条 → 保留 359 → 去重 347 → 选 5，四域无空缺；单实例超时自动切换，运行日志标注 `[镜像]`。
 
-本次全量抓取：790 条 → 保留 360 → 去重 348 → 选 5，四域无空缺；纽约时报中文网与财新的直连失败时自动切到第二实例，日志会打一行 `[镜像] nyt-cn 直连失败，改用 …`。
+三项运行约束：
 
-三件事必须知道：
+- 源可用不等于内容新鲜。WSJ World 最新条目 2025-01-27，人民网 2025-06-05，新华社财经正文为 2022 年稿；脚本以链接日期做二次过滤，本次剔除 429 条。
+- 公共实例存在限速与中断。需要稳定时自建：`docker run -d -p 1200:1200 diygod/rsshub`，url 改为 `http://localhost:1200/bbc/world`。
+- 部分源不提供正文（TechCrunch 返回 403）。报告仅使用标题与摘要，并标注“正文未取”、下调置信度。
 
-- **能连不等于能用。** WSJ World 能连但最新一条是 2025-01-27；人民网最新 2025-06-05；新华社财经正文是 2022 年旧稿。体检会标“疑似停更”，脚本再用链接日期二次过滤（本次丢掉 430 条旧稿）。
-- **公共镜像随时会挂或限速。** 想稳定就自己起一个 RSSHub：`docker run -d -p 1200:1200 diygod/rsshub`，把 url 换成 `http://本机:1200/bbc/world`，不依赖别人。
-- **正文可能取不到。** TechCrunch 正文 403，只能拿标题与摘要——报告里必须写“正文未取”并下调置信度，不许补写细节。
-
-其他补源路径，按成本从低到高：官方站点的 JSON 接口（统计局、证券交易所）＞ Bing 新闻页解析（本网络可访问，返回 HTML）＞ 无头浏览器取正文（403 与纯 JS 页面）。
+其他接入方式：官方站点 JSON 接口（统计局、交易所）、Bing 新闻页 HTML 解析、无头浏览器取正文。
 ## 实证：真实跑过一遍
 
 不是只有样例。2026-12-10 用真实 RSS 跑通了三层链路，产物都在仓库里：
