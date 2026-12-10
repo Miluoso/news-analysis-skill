@@ -38,6 +38,53 @@ python scripts/check_consistency.py
 
 It verifies that rule IDs match the validator, that every rule has a deliberate-break test, that the sample reports pass, that the README states the right rule count, that the package contains the required files, and that every script named in the docs exists. CI runs unit tests, report validation and this check on each push.
 
+## Sources
+
+Check source health before fetching:
+
+```bash
+cp config/sources.example.yaml config/sources.yaml
+python scripts/probe_sources.py --config config/sources.yaml
+```
+
+2026-12-10 health check: 16/16 reachable, all four domains covered.
+
+| Domain | Sources |
+|---|---|
+| International | BBC, Reuters, New York Times Chinese, France 24, CGTN, Global Times |
+| Finance | Caixin, CLS, Wallstreetcn, Eastmoney |
+| Tech | TechCrunch, TMTPost, The Verge |
+| Domestic | China News, Xinhua Politics, Jiemian |
+
+Sources with restricted direct access are reached through public RSSHub instances; each source lists a primary URL plus ordered `fallbacks`:
+
+```yaml
+- id: bbc
+  name: BBC News
+  domain: international
+  url: https://hub.slarker.me/bbc/world
+  fallbacks:
+    - https://rsshub.ktachibana.party/bbc/world
+    - https://rsshub.liumingye.cn/bbc/world
+```
+
+Working instances: `hub.slarker.me`, `rsshub.ktachibana.party`, `rsshub.liumingye.cn`, covering bbc, reuters, nytimes, caixin and cls routes. The fetcher switches down the fallback chain and logs `[镜像]` when it does. Entries are filtered by the date embedded in the URL (429 removed in this run). To stay independent of public instances, self-host: `docker run -d -p 1200:1200 diygod/rsshub`.
+
+## Run record
+
+2026-12-10, real RSS run; the reports in `archive/` are its output:
+
+| Stage | File | Data |
+|---|---|---|
+| Fetch | `archive/daily/2026-12-10.json` | 350 items → 50 after dedupe → 5 selected |
+| Daily | [archive/daily/2026-12-10.md](archive/daily/2026-12-10.md) | 1,599 chars, 3 stories, gaps declared, validation passed |
+| Weekly | [archive/weekly/weekly-2026-W50.md](archive/weekly/weekly-2026-W50.md) | 994 chars, 1/7 days covered, confidence downgraded, validation passed |
+| Monthly | [archive/monthly/monthly-2026-12.md](archive/monthly/monthly-2026-12.md) | 798 chars, first issue, 1/4 weeks covered, validation passed |
+
+## Validation scope
+
+The validator covers the formal layer: structure, required fields, IDs, length, word lists, repeated sentences. Semantic judgement (whether evidence holds, whether each link in a causal chain stands alone, whether magnitudes are consistent) is out of scope and handled by the manual checklist in [references/98-质检清单.md](references/98-质检清单.md), 10 items.
+
 ## Daily
 
 **Picking the five.** At least one story each from international, finance, tech and domestic; the fifth goes to the highest-impact story of the day. Multiple reports of one event are merged into a single entry, keeping the most credible source and recording the rest as cross-confirmation. If a domain has nothing usable, the note says which domain filled the slot.
@@ -98,15 +145,3 @@ Full rationale, failure modes and 26 references: [`references/95-文献依据.md
 Two for the weekly (trend trajectory, signal scorecard), three for the monthly (multi-dimension radar, industry trend, scenario probability). Only scored dimensions are plotted, insufficient data means no chart, and every chart carries a one-line reading.
 
 ![Trend trajectory](charts/weekly_trend.svg)
-
-## Run it
-
-```bash
-git clone https://github.com/Miluoso/news-analysis-skill.git
-cp config/sources.example.yaml config/sources.yaml
-python scripts/fetch_news.py --config config/sources.yaml --out archive/daily/2026-12-10.json
-```
-
-The fetch script reads RSS, deduplicates, picks five across domains and writes to `archive/daily`. Charts are generated with `python scripts/make_charts.py`. Specs live in `references/`, sample outputs in `examples/`.
-
-This is a skill for AI agents: drop `SKILL.md` into a skills directory and ask for a daily, weekly or monthly report.

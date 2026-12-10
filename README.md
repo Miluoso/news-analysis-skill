@@ -73,7 +73,7 @@ python scripts/probe_sources.py --config config/sources.yaml
     - https://rsshub.liumingye.cn/bbc/world
 ```
 
-可用实例：`hub.slarker.me`、`rsshub.ktachibana.party`、`rsshub.liumingye.cn`，覆盖 bbc、reuters、nytimes、caixin、cls 路由。单实例不可用时按 `fallbacks` 顺序切换，运行日志标注 `[镜像]`。
+可用实例：`hub.slarker.me`、`rsshub.ktachibana.party`、`rsshub.liumingye.cn`，覆盖 bbc、reuters、nytimes、caixin、cls 路由。单实例无响应时按 `fallbacks` 顺序切换，运行日志标注 `[镜像]`。
 
 脚本按链接日期二次过滤过期条目，本次剔除 429 条。需要独立于公共实例时自建：`docker run -d -p 1200:1200 diygod/rsshub`，url 改为 `http://localhost:1200/bbc/world`。不提供正文的源仅取标题与摘要，报告标注“正文未取”。
 
@@ -106,7 +106,7 @@ python scripts/check_consistency.py
 
 ### 选哪几条
 
-lite 取 3 条，full 取 5 条；国际、财经、科技、国内每类至少 1 条，多出的名额给当日影响层级最高的。同一事件被多家报道时合并成 1 条，保留可信度最高的源，其余记为“交叉确认”。某领域当天没有合格新闻，就写明空缺由哪个领域补位，不硬凑。
+lite 取 3 条，full 取 5 条；国际、财经、科技、国内每类至少 1 条，多出的名额给当日影响层级最高的。同一事件被多家报道时合并成 1 条，保留可信度最高的源，其余记为“交叉确认”。某领域当天没有合格新闻，就写明空缺由哪个领域补位，不凑数。
 
 ### 一条新闻拆 7 步（lite 每条 320–390 字，full 220–260 字）
 

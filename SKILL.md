@@ -39,7 +39,7 @@ python scripts/validate_report.py archive/daily/daily-YYYY-MM-DD.md --mode lite
 |---|---|---|
 | H1 | 篇幅按模式上限 | 正文字数（不含表格）不超 lite/full 上限 |
 | H2 | 结构完整、顺序固定 | 日报每条 7 步不缺不乱；整体评估有两条分支；周报有 ACH 与五段；月报三表齐全 |
-| H3 | 概率、强度、成熟度都要有依据 | 概率词前后 60 字内必须有先例、量化信号或时间表，否则报错；写不出就写“概率无法评估” |
+| H3 | 概率、强度、成熟度都要有依据 | 概率词前后 60 字内必须有先例、量化信号或时间表，否则判为不合格；写不出就写“概率无法评估” |
 | H4 | 信号必须落层 | 日报告整体评估分弱信号、强信号、既定趋势（无则写“无”）；周报每条趋势显式标成熟度 |
 | H5 | 结论可追溯 | 周报每条趋势、月报每个行业都要挂日报编号或 T 编号，追不到就删 |
 | H6 | STEEPLED 八维不缺 | 社会、技术、经济、环境、政治、法律、伦理、人口统计逐维出现，“无”也要写理由 |
@@ -50,7 +50,7 @@ python scripts/validate_report.py archive/daily/daily-YYYY-MM-DD.md --mode lite
 | H11 | 不编造 | 三问全否就停；无数据写“无数据”，不填数字；情感分布要带样本量 |
 | H12 | 框架触发的情绪提示 | 出现细节框架、人情味、冲突叙事时，必须加“本报道可能放大情绪反应” |
 | H13 | 信源可信度必须写理由 | 信源块内要有至少一条依据（第一手、可核验、交叉确认、原文可查） |
-| H14 | 图表只画有分数的，并配读图结论 | 缺读图结论报错；数据不足写“暂缓出图” |
+| H14 | 图表只画有分数的，并配读图结论 | 缺读图结论判为不合格；数据不足写“暂缓出图” |
 | H15 | 评分卡分数与处置一致 | ≥14 进深度分析，10–13 简析下周复核，≤9 仅记录 |
 
 其余细节（九条驱动、舆论四要素、评分公式、时间五档）在 `references/` 里，写到对应模块再读。
@@ -72,7 +72,8 @@ python scripts/validate_report.py archive/daily/daily-YYYY-MM-DD.md --mode lite
 | `references/95-文献依据.md` | 每个维度的依据与出处 |
 | `scripts/validate_report.py` | 硬规则校验（提交前必跑） |
 | `references/98-质检清单.md` | 机器查不了的语义复核，抽查用 |
-| `scripts/probe_sources.py` | 换网络或抓取失败时先体检信息源 |
+| `scripts/probe_sources.py` | 更换网络或抓取异常时先体检信息源 |
 | `scripts/fetch_news.py` / `make_charts.py` | 抓取 / 出图 |
 
-真实运行记录：`archive/` 里有 2026-12-10 的日报、周报、月报各一份（真实抓取，覆盖不足处已声明）。安装：整个目录（含 eferences/、scripts/）放进 skills 目录即可；仓库 dist/news-analysis-skill.zip 是打包好的同一份。
+真实运行记录：`archive/` 里有 2026-12-10 的日报、周报、月报各一份（真实抓取，覆盖不足处已声明）。安装：整个目录（含 
+eferences/、scripts/）放进 skills 目录即可；仓库 dist/news-analysis-skill.zip 是打包好的同一份。
