@@ -27,6 +27,12 @@ sys.path.insert(0, os.path.join(ROOT, "tests"))
 
 import validate_report as v  # noqa: E402
 
+REAL_RUNS = [
+    ("archive/daily/2026-12-10.md", "lite"),
+    ("archive/weekly/weekly-2026-W50.md", "lite"),
+    ("archive/monthly/monthly-2026-12.md", "lite"),
+]
+
 SAMPLES = [
     ("examples/daily-2026-12-10.md", "lite"),
     ("examples/weekly-2026-W48.md", "lite"),
@@ -83,6 +89,34 @@ def check_samples(problems):
             problems.append(f"{rel} 校验不通过：{errs[0].rule} {errs[0].msg}")
 
 
+def check_real_runs(problems):
+    """真实跑过的三层链路必须还在，且仍然通过校验。"""
+    kinds = set()
+    for rel, mode in REAL_RUNS:
+        path = os.path.join(ROOT, rel)
+        if not os.path.exists(path):
+            problems.append(f"真实运行记录缺失：{rel}")
+            continue
+        text = open(path, encoding="utf-8-sig").read()
+        kind = v.guess_kind(rel, text)
+        kinds.add(kind)
+        errs = [i for i in v.validate(text, kind, mode) if i.level == "error"]
+        if errs:
+            problems.append(f"{rel} 校验不通过：{errs[0].rule} {errs[0].msg}")
+    if kinds != {"daily", "weekly", "monthly"}:
+        problems.append(f"真实运行未覆盖三层，实际只有 {sorted(kinds)}")
+
+
+def check_review_checklist(problems):
+    rel = "references/98-质检清单.md"
+    if not os.path.exists(os.path.join(ROOT, rel)):
+        problems.append(f"缺少人审清单：{rel}")
+        return
+    for doc in ("README.md", "SKILL.md"):
+        if "98-质检清单" not in read(doc):
+            problems.append(f"{doc} 没有指向人审清单（references/98-质检清单.md）")
+
+
 def check_zip(problems):
     path = os.path.join(ROOT, ZIP)
     if not os.path.exists(path):
@@ -107,6 +141,8 @@ def main():
     check_tests_cover_rules(problems)
     check_readme(problems)
     check_samples(problems)
+    check_real_runs(problems)
+    check_review_checklist(problems)
     check_zip(problems)
     check_doc_scripts(problems)
 
@@ -115,7 +151,7 @@ def main():
         for p in problems:
             print("  - " + p)
         return 1
-    print(f"一致性检查通过：{len(v.RULES)} 条规则在文档、校验器、测试、样例、安装包之间对得上。")
+    print(f"一致性检查通过：{len(v.RULES)} 条规则在文档、校验器、测试、样例、安装包之间对得上；真实运行的三层报告仍通过校验。")
     return 0
 
 

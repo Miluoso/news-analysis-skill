@@ -148,9 +148,22 @@ def check_common(text, issues):
             if "读图" not in tail:
                 issues.append(Issue("H14", "error", "图表后没有读图结论", i + 1,
                                     "每张图下面写一句这张图让你做什么"))
+    # 反空转（H11）：整句重复、空话堆叠（跳过表格行与信源/元信息这类模板行）
+    prose = "\n".join(l for l in lines_of(text)
+                      if not l.strip().startswith(("|", "信源", "**元信息", "```")))
+    sents = [x.strip() for x in re.split(r"[。！？\n]", prose) if len(x.strip()) >= 18]
+    dups = {x for x in sents if sents.count(x) > 1}
+    if dups:
+        issues.append(Issue("H11", "warn", f"有 {len(dups)} 句在不同位置重复出现",
+                            hint="重复句通常意味着没话说，删掉或换成具体内容"))
+    hollow = ("显著提升", "整体向好", "值得关注", "具有重要意义", "未来可期", "不容忽视",
+              "持续赋能", "全面提升", "深度赋能")
+    hits = sum(text.count(w) for w in hollow)
+    if hits >= 3:
+        issues.append(Issue("H11", "warn", f"空话词出现 {hits} 次", hint="换成数字、主体或动作"))
     # 情感分布必须有样本量（H11）
     for i, ln in enumerate(lines, 1):
-        if "情感分布" in ln and "样本" not in ln:
+        if re.search(r"情感分布[：:]\s*[^，。]{0,12}\d+\s*%", ln) and "样本" not in ln:
             issues.append(Issue("H11", "warn", "写了情感分布但没标样本量", i))
 
 
@@ -204,7 +217,7 @@ def check_daily(text, mode, issues):
         if "信源" in seg and not re.search(r"依据|理由|第一手|可核查|交叉|原文可查|文件全文", seg):
             issues.append(Issue("H13", "error", "信源可信度没写理由", ln, "至少写出最关键的一条依据"))
 
-        # 概率依据（H3）：依据要落在概率表述附近，不能靠别的步骤兜底
+        # 概率依据（H3）：依据要落在概率表述附近，且必须具体——出现数字、文件名或具名主体
         for w in PROB:
             for m in re.finditer(w, body):
                 window = body[max(0, m.start() - 60): m.end() + 60]
@@ -212,6 +225,10 @@ def check_daily(text, mode, issues):
                     issues.append(Issue("H3", "error", f"概率表述“{w}”附近没有依据", ln,
                                         "紧跟着写先例/量化信号/时间表，写不出就写“概率无法评估”"))
                     break
+                seg = re.search(r"依据[：:][^。；]{0,60}", window)
+                if seg and not re.search(r"\d|公告|文件|法规|季报|财报|名单|通报|报告|「|“", seg.group(0)):
+                    issues.append(Issue("H3", "warn", f"依据太空：“{seg.group(0)[:26]}”", ln,
+                                        "给到数字、文件名或具名主体，否则等同于没写"))
 
         # 时间层次降级（H3）
         if "投射层" in body and not re.search(r"降一级|降级", body):

@@ -11,6 +11,11 @@ archive/monthly/*
 !archive/daily/.gitkeep
 !archive/weekly/.gitkeep
 !archive/monthly/.gitkeep
+# 真实运行记录，作为闭环证据保留在仓库里
+!archive/daily/2026-12-10.md
+!archive/daily/2026-12-10.json
+!archive/weekly/weekly-2026-W50.md
+!archive/monthly/monthly-2026-12.md
 
 # 本地配置（含个人订阅源）
 config/sources.yaml

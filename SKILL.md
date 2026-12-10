@@ -2,7 +2,7 @@
 name: news-analysis
 description: 新闻分析：日报（当日新闻逐条拆解）、周报（信号对账 + STEEPLED 八维 + ACH + 二阶后果）、月报（趋势三表 + 四档情景 + 行业前景排行），含职业影响。当用户要求"今日日报 / 本周周报 / 本月月报 / 分析这条新闻 / 趋势预测 / 对我的职业有什么影响 / 行业前景"时使用。
 license: MIT
-version: 0.2.0
+version: 0.3.0
 ---
 
 # 新闻分析
@@ -71,6 +71,7 @@ python scripts/validate_report.py archive/daily/daily-YYYY-MM-DD.md --mode lite
 | `references/40-可视化.md` | 五张图的字段与配色 |
 | `references/95-文献依据.md` | 每个维度的依据与出处 |
 | `scripts/validate_report.py` | 硬规则校验（提交前必跑） |
+| `references/98-质检清单.md` | 机器查不了的语义复核，抽查用 |
 | `scripts/fetch_news.py` / `make_charts.py` | 抓取 / 出图 |
 
-安装：整个目录（含 eferences/、scripts/）放进 skills 目录即可；仓库 dist/news-analysis-skill.zip 是打包好的同一份。
+真实运行记录：`archive/` 里有 2026-12-10 的日报、周报、月报各一份（真实抓取，覆盖不足处已声明）。安装：整个目录（含 eferences/、scripts/）放进 skills 目录即可；仓库 dist/news-analysis-skill.zip 是打包好的同一份。

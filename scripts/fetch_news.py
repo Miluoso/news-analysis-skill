@@ -223,8 +223,32 @@ def fetch(url, timeout=15, ua=DEFAULT_UA, retries=1):
     raise last
 
 
+def parse_feed_lenient(data):
+    """解析失败时的兜底：按 <item> 切块正则取字段。真实源里 XML 不合规是常态。"""
+    text = data.decode("utf-8", "ignore") if isinstance(data, bytes) else data
+    text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", text)
+    out = []
+    for block in re.findall(r"<item[\s>].*?</item>", text, re.S):
+        def grab(tag):
+            m = re.search(rf"<{tag}[^>]*>(.*?)</{tag}>", block, re.S)
+            if not m:
+                return ""
+            v = re.sub(r"<!\[CDATA\[(.*?)\]\]>", r"\1", m.group(1), flags=re.S)
+            return clean(v, 600)
+        out.append({"title": grab("title"), "link": grab("link"),
+                    "summary": grab("description"), "published": parse_time(grab("pubDate"))})
+    return out
+
+
 def parse_feed(data):
-    """兼容 RSS 2.0 / Atom。返回 [{title, link, summary, published}]"""
+    """兼容 RSS 2.0 / Atom；XML 不合规时退回正则解析。"""
+    try:
+        return _parse_feed_strict(data)
+    except ET.ParseError:
+        return parse_feed_lenient(data)
+
+
+def _parse_feed_strict(data):
     root = ET.fromstring(data)
     items = []
 
@@ -307,6 +331,17 @@ def filter_entries(entries, sel):
         if pub and (now - pub) > timedelta(hours=max_age):
             dropped += 1
             continue
+        # 有的源 pubDate 缺失或写错，链接里的日期更可信
+        m = re.search(r"/(20\d{2})[-/](\d{2})[-/](\d{2})", e.get("link", "") or "")
+        if m:
+            try:
+                url_date = datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)),
+                                    tzinfo=timezone.utc)
+                if (now - url_date) > timedelta(hours=max_age):
+                    dropped += 1
+                    continue
+            except ValueError:
+                pass
         kept.append(e)
     return kept, dropped
 
