@@ -44,7 +44,8 @@ REQUIRED_IN_ZIP = ["SKILL.md", "scripts/validate_report.py", "references/10-日�
 
 
 def read(rel):
-    return open(os.path.join(ROOT, rel), encoding="utf-8").read()
+    with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
+        return fh.read()
 
 
 def check_skill_rules(problems):
@@ -82,7 +83,8 @@ def check_samples(problems):
         if not os.path.exists(path):
             problems.append(f"样例不存在：{rel}")
             continue
-        text = open(path, encoding="utf-8-sig").read()
+        with open(path, encoding="utf-8-sig") as fh:
+            text = fh.read()
         issues = v.validate(text, v.guess_kind(rel, text), mode)
         errs = [i for i in issues if i.level == "error"]
         if errs:
@@ -97,7 +99,8 @@ def check_real_runs(problems):
         if not os.path.exists(path):
             problems.append(f"真实运行记录缺失：{rel}")
             continue
-        text = open(path, encoding="utf-8-sig").read()
+        with open(path, encoding="utf-8-sig") as fh:
+            text = fh.read()
         kind = v.guess_kind(rel, text)
         kinds.add(kind)
         errs = [i for i in v.validate(text, kind, mode) if i.level == "error"]
@@ -124,7 +127,8 @@ def check_mode_docs(problems):
         if not os.path.exists(path):
             problems.append(f"缺少模块规范：{rel}")
             continue
-        text = open(path, encoding="utf-8").read()
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
         for token in ("lite", "full"):
             if token not in text:
                 problems.append(f"{rel} 未标注 {token} 档篇幅，与校验器不一致")

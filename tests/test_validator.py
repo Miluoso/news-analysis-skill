@@ -297,8 +297,9 @@ class RuleMutationTest(unittest.TestCase):
 
 class MetaTest(unittest.TestCase):
     def test_every_rule_is_emitted_by_code(self):
-        src = open(os.path.join(os.path.dirname(__file__), "..", "scripts", "validate_report.py"),
-                   encoding="utf-8").read()
+        with open(os.path.join(os.path.dirname(__file__), "..", "scripts", "validate_report.py"),
+                  encoding="utf-8") as fh:
+            src = fh.read()
         for rule in v.RULES:
             self.assertIn(f'"{rule}"', src, f"规则 {rule} 没有对应的检查代码")
 
