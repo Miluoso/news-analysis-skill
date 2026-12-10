@@ -117,6 +117,19 @@ def check_review_checklist(problems):
             problems.append(f"{doc} 没有指向人审清单（references/98-质检清单.md）")
 
 
+def check_mode_docs(problems):
+    """模块规范必须写明 lite/full 两档，否则会与校验器脱节。"""
+    for rel in ("references/10-日报.md", "references/20-周报.md", "references/30-月报.md"):
+        path = os.path.join(ROOT, rel)
+        if not os.path.exists(path):
+            problems.append(f"缺少模块规范：{rel}")
+            continue
+        text = open(path, encoding="utf-8").read()
+        for token in ("lite", "full"):
+            if token not in text:
+                problems.append(f"{rel} 未标注 {token} 档篇幅，与校验器不一致")
+
+
 def check_zip(problems):
     path = os.path.join(ROOT, ZIP)
     if not os.path.exists(path):
@@ -143,6 +156,7 @@ def main():
     check_samples(problems)
     check_real_runs(problems)
     check_review_checklist(problems)
+    check_mode_docs(problems)
     check_zip(problems)
     check_doc_scripts(problems)
 

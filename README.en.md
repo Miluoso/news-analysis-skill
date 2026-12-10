@@ -1,6 +1,6 @@
 # News analysis
 
-Five stories a day become a daily note. Seven daily notes reconcile into a weekly. Four weeklies become a monthly. Each layer has a fixed structure and a length limit, and no layer is written without the one below it.
+Three to five stories a day become a daily note. Seven daily notes reconcile into a weekly. Four weeklies become a monthly. Each layer has a fixed structure and a length limit, and no layer is written without the one below it.
 
 | | What it does | Output | lite (default) | full |
 |---|---|---|---|---|
@@ -87,7 +87,7 @@ The validator covers the formal layer: structure, required fields, IDs, length, 
 
 ## Daily
 
-**Picking the five.** At least one story each from international, finance, tech and domestic; the fifth goes to the highest-impact story of the day. Multiple reports of one event are merged into a single entry, keeping the most credible source and recording the rest as cross-confirmation. If a domain has nothing usable, the note says which domain filled the slot.
+**Picking the stories.** Lite takes three, full takes five; at least one each from international, finance, tech and domestic, and any extra slot goes to the highest-impact story of the day. Multiple reports of one event are merged into a single entry, keeping the most credible source and recording the rest as cross-confirmation. If a domain has nothing usable, the note says which domain filled the slot.
 
 **Seven steps per story, 220 characters each.**
 
