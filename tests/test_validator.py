@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""校验器自身的测试：合格样例通过，违规样例必须被抓到。
+"""校验器测试：合格样例通过，逐条规则被故意破坏时必须被抓到。
 
     python -m unittest discover -s tests -v
 """
 
 import os
+import re
 import sys
 import unittest
 
@@ -70,6 +71,8 @@ DAILY_OK = """# 日报 · 2026-12-10
 
 **强信号**：税率已生效（新闻 2）。
 
+**既定趋势**：无。
+
 **整体走向**：偏向分化。支撑为降息，制约为加税。
 
 **条件化预测**：如果社融转正，走向为传导至实体；如果继续负增长，走向为分化加剧。
@@ -93,16 +96,18 @@ WEEKLY_OK = """# 周报 · 2026-W48
 
 ## 二、趋势深度分析
 
-**2.1** 成熟度=既定趋势。强信号：D6-2 细则落地。弱信号：无，已过苗头阶段。
+### 趋势 A：出口管制收紧
 
-**2.1b 竞争性假设**
+成熟度=既定趋势。强信号：D6-2 细则含清单与生效日期。弱信号：无，趋势已过苗头阶段。
+
+**ACH 竞争性假设**
 
 | 假设 | 可推翻的证据 |
 |---|---|
 | H1 结构性 | 无第三国跟进 |
 | H2 噪音 | 细则含 5 年期限 |
 
-**2.2 STEEPLED**
+**STEEPLED**
 
 | 维度 | 判断 |
 |---|---|
@@ -115,12 +120,25 @@ WEEKLY_OK = """# 周报 · 2026-W48
 | 伦理 | 无 |
 | 人口统计 | 无 |
 
+## 四、机会预判
+
+| 类型 | 内容 | 触发条件 |
+|---|---|---|
+| 机会 | 国产替代 | 验证 ≤6 个月（公告） |
+
 ## 五、下周关注
 
 | # | 关注项 | 为什么重要 | 指标 | 来源 | 阈值 | 频率 |
 |---|---|---|---|---|---|---|
 | 1 | 审批时长 | 主驱动 | 天数 | 公告 | ≥90 天 | 每周 |
 | 2 | 招标量 | 升级信号 | GWh | 周报 | <3GWh | 每周 |
+
+## 六、评分卡
+
+| 信号 | 新颖性 | 影响 | 信源 | 可行动性 | 综合 | 处置 |
+|---|---|---|---|---|---|---|
+| 出口新规 | 5 | 4 | 5 | 3 | 17 | 进入趋势深度分析 |
+| 电价调整 | 2 | 4 | 4 | 3 | 13 | 本周简析，下周复核 |
 
 ## 附：追溯
 
@@ -174,50 +192,118 @@ T1 → D45-1。
 """
 
 
-def codes(text, kind, mode="lite"):
+def violations(text, kind, mode="lite"):
     return [(i.rule, i.level) for i in v.validate(text, kind, mode)]
 
 
-class ValidatorTest(unittest.TestCase):
+def has(text, kind, rule, mode="lite"):
+    return rule in [r for r, _ in violations(text, kind, mode)]
+
+
+class BaselineTest(unittest.TestCase):
     def test_daily_ok(self):
-        self.assertFalse([c for c in codes(DAILY_OK, "daily") if c[1] == "error"])
+        self.assertFalse([x for x in violations(DAILY_OK, "daily") if x[1] == "error"])
 
     def test_weekly_ok(self):
-        self.assertFalse([c for c in codes(WEEKLY_OK, "weekly") if c[1] == "error"])
+        self.assertFalse([x for x in violations(WEEKLY_OK, "weekly") if x[1] == "error"])
 
     def test_monthly_ok(self):
-        self.assertFalse([c for c in codes(MONTHLY_OK, "monthly") if c[1] == "error"])
+        self.assertFalse([x for x in violations(MONTHLY_OK, "monthly") if x[1] == "error"])
 
-    def test_banned_action_caught(self):
-        bad = DAILY_OK.replace("7. 行动：地方银行重排一季度信贷计划。",
-                               "7. 行动：建议持续关注利率变化。")
-        rules = [c for c in codes(bad, "daily") if c[1] == "error"]
-        self.assertIn("H6", [r for r, _ in rules])
 
-    def test_missing_step_caught(self):
-        bad = DAILY_OK.replace("4. 框架：事件框架加经济后果。", "")
-        self.assertIn("H2", [r for r, lv in codes(bad, "daily") if lv == "error"])
+class RuleMutationTest(unittest.TestCase):
+    """逐条规则：故意破坏一处，必须报对应编号。"""
 
-    def test_steepled_missing_dim(self):
-        bad = WEEKLY_OK.replace("| 环境 | 无 |", "")
-        self.assertIn("H5", [r for r, lv in codes(bad, "weekly") if lv == "error"])
+    def test_H1_length(self):
+        self.assertTrue(has(DAILY_OK + "填充" * 900, "daily", "H1"))
 
-    def test_missing_black_swan(self):
-        bad = MONTHLY_OK.replace("黑天鹅", "极端")
-        self.assertIn("H5", [r for r, lv in codes(bad, "monthly") if lv == "error"])
+    def test_H2_missing_step(self):
+        self.assertTrue(has(DAILY_OK.replace("4. 框架：事件框架加经济后果。", ""), "daily", "H2"))
 
-    def test_vague_prediction_caught(self):
-        bad = DAILY_OK.replace("**整体走向**：偏向分化。", "**整体走向**：未来可能上涨。")
-        self.assertIn("H3", [r for r, lv in codes(bad, "daily") if lv == "error"])
+    def test_H2_step_order(self):
+        swapped = DAILY_OK.replace("3. 驱动：政策驱动，年末缺口。排除市场驱动，曲线未动。", "") \
+                          .replace("4. 框架：事件框架加经济后果。", "4. 框架：事件框架加经济后果。\n3. 驱动：政策驱动。")
+        self.assertTrue(has(swapped, "daily", "H2"))
 
-    def test_watch_row_missing_fields(self):
+    def test_H2_two_branches(self):
+        self.assertTrue(has(DAILY_OK.replace("如果继续负增长，走向为分化加剧。", ""), "daily", "H2"))
+
+    def test_H3_vague_prediction(self):
+        self.assertTrue(has(DAILY_OK.replace("**整体走向**：偏向分化。", "**整体走向**：未来可能上涨。"), "daily", "H3"))
+
+    def test_H3_probability_without_evidence(self):
+        bad = re.sub(r"，依据是无先例。", "。", DAILY_OK)
+        self.assertNotEqual(bad, DAILY_OK)
+        self.assertTrue(has(bad, "daily", "H3"))
+
+    def test_H4_tier_missing(self):
+        self.assertTrue(has(DAILY_OK.replace("**弱信号**：政策落地取决于细则（新闻 1、3）。", ""), "daily", "H4"))
+
+    def test_H4_weekly_maturity(self):
+        bad = WEEKLY_OK.replace("成熟度=既定趋势。", "")
+        self.assertTrue(has(bad, "weekly", "H4"))
+
+    def test_H5_untraceable_trend(self):
+        bad = WEEKLY_OK.replace("强信号：D6-2 细则含清单与生效日期。", "强信号：有细则落地。") \
+                        .replace("出口管制 → D1-2、D6-2。", "")
+        self.assertTrue(has(bad, "weekly", "H5"))
+
+    def test_H6_steepled_dim(self):
+        self.assertTrue(has(WEEKLY_OK.replace("| 环境 | 无 |", ""), "weekly", "H6"))
+
+    def test_H7_black_swan(self):
+        self.assertTrue(has(MONTHLY_OK.replace("黑天鹅", "极端"), "monthly", "H7"))
+
+    def test_H7_warning_signal(self):
+        self.assertTrue(has(MONTHLY_OK.replace("预警", "说明"), "monthly", "H7"))
+
+    def test_H8_watch_fields(self):
         bad = WEEKLY_OK.replace("| 1 | 审批时长 | 主驱动 | 天数 | 公告 | ≥90 天 | 每周 |",
                                 "| 1 | 审批时长 | 主驱动 | 天数 | — | — | — |")
-        self.assertIn("H7", [r for r, lv in codes(bad, "weekly") if lv == "error"])
+        self.assertTrue(has(bad, "weekly", "H8"))
 
-    def test_length_limit(self):
-        bad = DAILY_OK + ("填充" * 900)
-        self.assertIn("H1", [r for r, lv in codes(bad, "daily") if lv == "error"])
+    def test_H8_vague_trigger(self):
+        bad = WEEKLY_OK.replace("验证 ≤6 个月（公告）", "如果趋势延续")
+        self.assertTrue(has(bad, "weekly", "H8"))
+
+    def test_H9_filler_action(self):
+        bad = DAILY_OK.replace("7. 行动：地方银行重排一季度信贷计划。", "7. 行动：建议持续关注利率变化。")
+        self.assertTrue(has(bad, "daily", "H9"))
+
+    def test_H10_career_missing(self):
+        self.assertTrue(has(re.sub(r"## 职业影响[\s\S]*$", "", DAILY_OK), "daily", "H10"))
+
+    def test_H11_no_fabrication(self):
+        bad = DAILY_OK.replace("5. 舆情：从业者分两派。", "5. 舆情：情感分布：负面60%/中立30%/正面10%。从业者分两派。")
+        self.assertIn(("H11", "warn"), violations(bad, "daily"))
+
+    def test_H12_emotion_note(self):
+        bad = DAILY_OK.replace("4. 框架：事件框架加经济后果。", "4. 框架：细节框架，叙事含人情味。")
+        self.assertTrue(has(bad, "daily", "H12"))
+
+    def test_H13_source_reason(self):
+        bad = DAILY_OK.replace("依据：第一手文件，可交叉核验。", "")
+        self.assertTrue(has(bad, "daily", "H13"))
+
+    def test_H14_chart_reading_note(self):
+        bad = WEEKLY_OK.replace("## 附：追溯", "![图](../charts/weekly_trend.svg)\n\n## 附：追溯")
+        self.assertTrue(has(bad, "weekly", "H14"))
+
+    def test_H15_scorecard_action(self):
+        bad = WEEKLY_OK.replace("| 出口新规 | 5 | 4 | 5 | 3 | 17 | 进入趋势深度分析 |",
+                                "| 出口新规 | 5 | 4 | 5 | 3 | 17 | 仅记录 |")
+        self.assertTrue(has(bad, "weekly", "H15"))
+
+
+class MetaTest(unittest.TestCase):
+    def test_every_rule_is_emitted_by_code(self):
+        src = open(os.path.join(os.path.dirname(__file__), "..", "scripts", "validate_report.py"),
+                   encoding="utf-8").read()
+        for rule in v.RULES:
+            self.assertIn(f'"{rule}"', src, f"规则 {rule} 没有对应的检查代码")
+
+    def test_rule_count(self):
+        self.assertGreaterEqual(len(v.RULES), 15)
 
 
 if __name__ == "__main__":

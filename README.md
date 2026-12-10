@@ -23,17 +23,35 @@ python scripts/package_skill.py     # 生成 dist/news-analysis-skill.zip
 
 装法二选一：Agent 里选“安装本地技能”，指向 `dist/news-analysis-skill.zip`；或者直接指向克隆下来的仓库根目录。装完问一句“今日日报”就能跑。
 
+需要自动抓取就先配源，再挂 cron（日报 08:00、周报周一 09:00、月报每月 1 日 10:00）：
+
+```bash
+cp config/sources.example.yaml config/sources.yaml   # 每类至少 2 个独立来源
+python scripts/fetch_news.py --config config/sources.yaml --out archive/daily/2026-12-10.json
+python scripts/make_charts.py --data examples/chart-data.example.json --out charts/
+```
+
 ## 校验
 
-规则不靠自觉。`scripts/validate_report.py` 把八条硬规则变成可执行检查，报告写完必须跑一遍：
+规则不靠自觉。`scripts/validate_report.py` 把十五条硬规则变成可执行检查，报告写完必须跑一遍：
 
 ```bash
 python scripts/validate_report.py archive/daily/daily-2026-12-10.md --mode lite
 ```
 
-它查这些：字数上限、7 步是否齐全且顺序正确、概率有没有写依据、周报 STEEPLED 八维是否缺维、每条趋势能不能追到日报编号、动作里有没有“关注”“留意”、下周关注是不是缺来源或阈值、月报有没有黑天鹅、评分卡分数与处置是否一致、图表后面有没有读图结论。有 error 退出码为 1，CI 跑同一个脚本，样例报告不过就挂。
+它查这些：字数上限、7 步是否齐全且顺序正确、条件化预测有没有两条分支、概率词前后 60 字内有没有依据、周报每条趋势有没有标成熟度、STEEPLED 八维是否缺维、每条趋势能不能追到日报编号、动作里有没有“关注”“留意”、下周关注是不是缺来源或阈值、细节或人情味框架有没有加情绪提示、月报有没有黑天鹅与预警信号、评分卡分数与处置是否一致、图表后面有没有读图结论。有 error 退出码为 1。
 
-八条硬规则与校验项的对应关系写在 [SKILL.md](SKILL.md) 第三节；规则从原来的 23 条压到 8 条，其余细节留在 `references/`，写到哪个模块再读哪个。
+规则与校验项的对应关系写在 [SKILL.md](SKILL.md) 第三节：15 条硬规则，每条一个编号，校验器和测试都按编号对齐。
+
+## 一致性检查
+
+规则、校验器、测试、文档、样例、安装包六处最容易彼此脱节，所以另有一个脚本把它们钉在一起：
+
+```bash
+python scripts/check_consistency.py
+```
+
+它核对六件事：SKILL.md 规则表与校验器编号是否一致、每条规则有没有对应的“故意破坏”测试、三份样例能否通过校验、README 写的条数与实际是否相符、安装包是否含必需文件、文档里提到的脚本是否都存在。CI 每次推送同时跑单元测试、报告校验和这个一致性检查。
 
 ## 日报
 
@@ -41,7 +59,7 @@ python scripts/validate_report.py archive/daily/daily-2026-12-10.md --mode lite
 
 lite 取 3 条，full 取 5 条；国际、财经、科技、国内每类至少 1 条，多出的名额给当日影响层级最高的。同一事件被多家报道时合并成 1 条，保留可信度最高的源，其余记为“交叉确认”。某领域当天没有合格新闻，就写明空缺由哪个领域补位，不硬凑。
 
-### 一条新闻拆 7 步（每条 220–260 字）
+### 一条新闻拆 7 步（lite 每条 320–390 字，full 220–260 字）
 
 1. **信源与可信度**：写清信源、信源类型（通讯社、主流媒体、行业媒体、自媒体、单一匿名来源）、可信度初判，并从四条里挑最关键的理由——可靠性（第一手还是转述、有无更正记录、作者是否可查）、信息可信度（是否给可核查证据、发布时间与事件是否对得上、有无独立信源交叉确认）、独立性（是否与其他几条同源）、易受操纵性（伪造门槛、原始材料是否可得）。判为单一匿名或“低”时，第 7 步必须写“置信度：低”。
 2. **事实剥离**：只留主体、时间、动作、量化数据、约束条件。只有“大力支持”“积极推动”这类没有资源投入和执行条款的，标“无实质约束力”；写“近日”“日前”又给不出日期的，标“时效性存疑”。
@@ -126,7 +144,14 @@ lite 取 3 条，full 取 5 条；国际、财经、科技、国内每类至少 
 
 ## 为什么是这些维度
 
-每个维度对应一种具体的判断误差，不是把能想到的角度都列一遍。
+每个维度对应一种具体的判断误差，不是把能想到的角度都列一遍。下面这些数字都是能查到出处的，查不到的不写：
+
+| 结论 | 数字 | 出处 |
+|---|---|---|
+| 长期政治经济预测接近随机 | 284 位专家、82,361 条预测（截至 2003 年）；预测期 3–5 年时贴近抛硬币 | Tetlock 2005 |
+| 机械规则不劣于专家直觉 | 元分析结论：统计规则等于或优于临床判断（定性结论，未附百分比） | Meehl 1954；Grove 等 2000 |
+| 大型项目成本系统性低估 | 258 个交通项目、86% 超支、平均 +28%、铁路 +44.7%、70 年无改善 | Flyvbjerg 等 2002 |
+| 人会只找支持自己的证据 | 2-4-6 任务中多数受试者只做证实检验（定性结论） | Wason 1960；Nickerson 1998 |
 
 **概率必须给依据。** 泰特洛克用二十年追踪了 284 位专家的 82,361 条预测（截至 2003 年），预测期拉到 3–5 年时，专家表现接近随机。Brier（1950）之后概率预测有了可计算的评分，能被事后打分的东西才谈得上改进。所以五级概率必须写先例、量化信号或官方时间表，写不出就写“无法评估”。
 
@@ -182,23 +207,12 @@ lite 取 3 条，full 取 5 条；国际、财经、科技、国内每类至少 
 
 ![趋势强度轨迹](charts/weekly_trend.svg)
 
-## 输出纪律
+## 存档
 
-- 字数：lite 模式日报 ≤1600、周报 ≤1300、月报 ≤1600；full 模式 ≤1900 / ≤1800 / ≤2500，均不含表格。超了先压报道框架和驱动归因，不压信源可信度和概率依据。
-- 周报月报里每条趋势、信号、机会都要指回日报编号，指不回去的整段删掉。
-- 概率必须带依据，成熟度必须分层，条件化预测必须两条分支，动作必须是动词。
-- 月报三张表的趋势编号前后一致，黑天鹅不能省。
-- 产物按 `daily-YYYY-MM-DD.md`、`weekly-YYYY-Www.md`、`monthly-YYYY-MM.md` 存档，供下一层读取。
+产物按 `daily-YYYY-MM-DD.md`、`weekly-YYYY-Www.md`、`monthly-YYYY-MM.md` 存进 `archive/` 对应目录，供下一层读取。周报读 7 天日报，月报读 4 周周报；读不到就写“覆盖不足”，不补写。
 
-## 跑起来
+这是一份给 AI Agent 用的 skill：把目录（含 `references/` 与 `scripts/`）放进 skills 目录，或装 `dist/news-analysis-skill.zip`，然后用中文说“今日日报”。
 
-```bash
-git clone https://github.com/Miluoso/news-analysis-skill.git
-cp config/sources.example.yaml config/sources.yaml   # 每类至少 2 个独立来源
-python scripts/fetch_news.py --config config/sources.yaml --out archive/daily/2026-12-10.json
-python scripts/make_charts.py --data examples/chart-data.example.json --out charts/
-```
-
-抓取脚本负责 RSS 抓取、去重、按领域挑条并写进 `archive/daily`。挂 cron 就是日报 08:00、周报周一 09:00、月报每月 1 日 10:00。写完报告先跑 `scripts/validate_report.py`，通过再存档。各模块规范在 `references/`，样例输出在 `examples/`（三份都通过校验）。
+抓取脚本负责 RSS 抓取、去重、按领域挑条并写进 `archive/daily`。各模块规范在 `references/`，样例输出在 `examples/`（三份都通过校验）。
 
 这是一个给 AI Agent 用的 skill：把 `SKILL.md` 放进 skills 目录，用中文说“今日日报”就行。

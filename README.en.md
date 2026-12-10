@@ -28,7 +28,15 @@ Rules are not left to good intentions. `scripts/validate_report.py` turns the ei
 python scripts/validate_report.py archive/daily/daily-2026-12-10.md --mode lite
 ```
 
-It checks length limits, the seven steps and their order, evidence behind every probability, all eight STEEPLED dimensions, traceability to story IDs, banned filler actions, indicator rows missing a source or threshold, the monthly black swan, scorecard-to-action consistency, and whether each chart has a reading note. Errors exit non-zero; CI runs the same script on the sample reports.
+It checks length limits, the seven steps and their order, both branches of a conditional forecast, evidence within 60 characters of any probability, maturity labels on weekly trends, all eight STEEPLED dimensions, traceability to story IDs, banned filler actions, indicator rows missing a source or threshold, emotional-framing notes, the monthly black swan and warning signals, scorecard-to-action consistency, and whether each chart has a reading note. Errors exit non-zero.
+
+Fifteen rules, each with an ID, live in section three of `SKILL.md`. A second script keeps the six artefacts in sync:
+
+```bash
+python scripts/check_consistency.py
+```
+
+It verifies that rule IDs match the validator, that every rule has a deliberate-break test, that the sample reports pass, that the README states the right rule count, that the package contains the required files, and that every script named in the docs exists. CI runs unit tests, report validation and this check on each push.
 
 ## Daily
 

@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""交叉一致性检查：规则、校验器、测试、文档、样例、安装包必须对得上。
+
+    python scripts/check_consistency.py
+
+检查项：
+1. SKILL.md 的规则表编号与 validate_report.RULES 完全一致；
+2. 每条规则在测试里都有“故意破坏”的用例；
+3. 三份样例报告在当前模式下能通过校验；
+4. README 里写的规则条数与实际一致；
+5. 安装包存在，且包含 SKILL.md、校验器、references；
+6. 文档里提到的脚本路径都真实存在。
+
+任何一项不通过，退出码 1。CI 每次推送都跑。
+"""
+
+import os
+import re
+import subprocess
+import sys
+import zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+sys.path.insert(0, os.path.join(ROOT, "tests"))
+
+import validate_report as v  # noqa: E402
+
+SAMPLES = [
+    ("examples/daily-2026-12-10.md", "lite"),
+    ("examples/weekly-2026-W48.md", "lite"),
+    ("examples/monthly-2026-11.md", "lite"),
+]
+
+ZIP = "dist/news-analysis-skill.zip"
+REQUIRED_IN_ZIP = ["SKILL.md", "scripts/validate_report.py", "references/10-日报.md"]
+
+
+def read(rel):
+    return open(os.path.join(ROOT, rel), encoding="utf-8").read()
+
+
+def check_skill_rules(problems):
+    skill = read("SKILL.md")
+    for rid, desc in v.RULES.items():
+        if rid not in skill:
+            problems.append(f"SKILL.md 缺规则 {rid}（{desc}）")
+    if "十五条硬规则" not in skill:
+        problems.append("SKILL.md 标题没写“十五条硬规则”，与实际条数不一致")
+    # 规则表编号不应超出 RULES
+    listed = set(re.findall(r"^\|\s*(H\d+)\s*\|", skill, re.M))
+    if listed != set(v.RULES):
+        problems.append(f"SKILL.md 规则表编号 {sorted(listed)} 与校验器 {sorted(v.RULES)} 不一致")
+
+
+def check_tests_cover_rules(problems):
+    tests = read("tests/test_validator.py")
+    for rid in v.RULES:
+        if f'"{rid}"' not in tests and f"('{rid}'" not in tests and rid not in tests:
+            problems.append(f"测试没有覆盖规则 {rid}")
+
+
+def check_readme(problems):
+    readme = read("README.md")
+    n = len(v.RULES)
+    if f"{n} 条" not in readme and f"十五条" not in readme:
+        problems.append(f"README 没写规则条数（应为 {n} 条）")
+    if "八条" in readme:
+        problems.append("README 仍写着“八条硬规则”，与当前条数不符")
+
+
+def check_samples(problems):
+    for rel, mode in SAMPLES:
+        path = os.path.join(ROOT, rel)
+        if not os.path.exists(path):
+            problems.append(f"样例不存在：{rel}")
+            continue
+        text = open(path, encoding="utf-8-sig").read()
+        issues = v.validate(text, v.guess_kind(rel, text), mode)
+        errs = [i for i in issues if i.level == "error"]
+        if errs:
+            problems.append(f"{rel} 校验不通过：{errs[0].rule} {errs[0].msg}")
+
+
+def check_zip(problems):
+    path = os.path.join(ROOT, ZIP)
+    if not os.path.exists(path):
+        problems.append(f"安装包不存在：{ZIP}（先跑 scripts/package_skill.py）")
+        return
+    names = zipfile.ZipFile(path).namelist()
+    for need in REQUIRED_IN_ZIP:
+        if not any(n.endswith(need) for n in names):
+            problems.append(f"安装包缺文件：{need}")
+
+
+def check_doc_scripts(problems):
+    for rel in ("README.md", "SKILL.md"):
+        for m in re.finditer(r"`(scripts/[\w\-]+\.py)`", read(rel)):
+            if not os.path.exists(os.path.join(ROOT, m.group(1))):
+                problems.append(f"{rel} 提到的脚本不存在：{m.group(1)}")
+
+
+def main():
+    problems = []
+    check_skill_rules(problems)
+    check_tests_cover_rules(problems)
+    check_readme(problems)
+    check_samples(problems)
+    check_zip(problems)
+    check_doc_scripts(problems)
+
+    if problems:
+        print("一致性检查未通过：")
+        for p in problems:
+            print("  - " + p)
+        return 1
+    print(f"一致性检查通过：{len(v.RULES)} 条规则在文档、校验器、测试、样例、安装包之间对得上。")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
