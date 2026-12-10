@@ -151,6 +151,9 @@ def parse_simple_yaml(text):
             while pos < len(rows) and rows[pos][0] == indent and rows[pos][1].startswith("- "):
                 content = rows[pos][1][2:].strip()
                 pos += 1
+                if "://" in content:          # 裸 URL，别当成 "key: value"
+                    out.append(content)
+                    continue
                 m = KEY_RE.match(content)
                 if m:
                     item = {}
@@ -293,14 +296,26 @@ def collect(cfg, dry_run=False):
         url = src.get("url")
         if not url:
             continue
-        try:
-            if dry_run:
-                raise RuntimeError("dry-run 跳过网络请求")
-            raw = fetch(url, timeout=timeout, ua=ua)
-            parsed = parse_feed(raw)
-        except Exception as e:
-            errors.append({"source": src.get("id") or src.get("name"), "error": str(e)[:200]})
-            parsed = []
+        # 直连拿不到就按顺序试镜像（RSSHub 公共实例等），任一成功即止
+        candidates = [(url, "direct")] + [(u, "mirror") for u in src.get("fallbacks", []) or []]
+        parsed, used, last_err = [], None, None
+        for cand_url, kind in candidates:
+            try:
+                if dry_run:
+                    raise RuntimeError("dry-run 跳过网络请求")
+                raw = fetch(cand_url, timeout=timeout, ua=ua)
+                got = parse_feed(raw)
+                if not got:
+                    raise RuntimeError("解析到 0 条")
+                parsed, used = got, (kind, cand_url)
+                break
+            except Exception as e:  # noqa: BLE001
+                last_err = f"{type(e).__name__}: {str(e)[:120]}"
+                continue
+        if used and used[0] == "mirror":
+            print(f"[镜像] {src.get('id')} 直连失败，改用 {used[1]}", file=sys.stderr)
+        if not parsed:
+            errors.append({"source": src.get("id") or src.get("name"), "error": last_err or "无数据"})
         for it in parsed:
             if not it["title"] or not it["link"]:
                 continue
@@ -312,6 +327,7 @@ def collect(cfg, dry_run=False):
                 "domain": src.get("domain"),
                 "paid": bool(src.get("paid")),
                 "weight": float(src.get("weight", 0.6)),
+                "via": used[1] if used else url,
             })
         time.sleep(max(1.0, float(src.get("interval", defaults.get("interval", 1.0)))))
     return entries, errors

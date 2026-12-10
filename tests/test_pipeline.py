@@ -166,5 +166,32 @@ selection:
         self.assertEqual(cfg["selection"]["domains_required"], ["tech", "finance"])
 
 
+class ConfigParseTest(unittest.TestCase):
+    def test_url_list_is_not_mangled(self):
+        """fallbacks 里的裸 URL 不能被 YAML 兜底解析当成 key: value。"""
+        import tempfile, os as _os, sys as _sys
+        cfg_text = (
+            "defaults:\n  timeout: 5\n"
+            "sources:\n"
+            "  - id: bbc\n    name: BBC\n    domain: international\n"
+            "    url: https://hub.slarker.me/bbc/world\n"
+            "    fallbacks:\n"
+            "      - https://rsshub.ktachibana.party/bbc/world\n"
+            "      - https://rsshub.liumingye.cn/bbc/world\n"
+        )
+        with tempfile.TemporaryDirectory() as d:
+            path = _os.path.join(d, "s.yaml")
+            open(path, "w", encoding="utf-8").write(cfg_text)
+            _sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'scripts'))
+            import fetch_news
+            cfg = fetch_news.load_config(path)
+        src = cfg["sources"][0]
+        self.assertEqual(src["url"], "https://hub.slarker.me/bbc/world")
+        self.assertEqual(src["fallbacks"], [
+            "https://rsshub.ktachibana.party/bbc/world",
+            "https://rsshub.liumingye.cn/bbc/world",
+        ])
+
+
 if __name__ == "__main__":
     unittest.main()

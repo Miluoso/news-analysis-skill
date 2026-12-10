@@ -43,7 +43,7 @@ python scripts/validate_report.py archive/daily/daily-2026-12-10.md --mode lite
 
 规则与校验项的对应关系写在 [SKILL.md](SKILL.md) 第三节：15 条硬规则，每条一个编号，校验器和测试都按编号对齐。
 
-## 信息源：先体检，再写报告
+## 信息源：被墙的走第三方镜像
 
 不同网络下能连的源完全不同，所以别猜，跑一遍体检：
 
@@ -52,27 +52,38 @@ cp config/sources.example.yaml config/sources.yaml
 python scripts/probe_sources.py --config config/sources.yaml
 ```
 
-它逐源报：能不能连、拿到几条、最新一条的时间、是否停更、领域是否齐全。2026-12-10 在中国大陆家用网络下的结果是 11/11 可用、四域齐全：
+2026-12-10 在中国大陆家用网络下体检：**16/16 可用，四域齐全**。
 
-| 领域 | 可用源 |
-|---|---|
-| 国际 | France 24（主）、CGTN、Global Times（备用，立场需交叉验证） |
-| 财经 | 华尔街见闻、东方财富 |
-| 科技 | TechCrunch、钛媒体、The Verge |
-| 国内 | 中国新闻网、新华社时政、界面新闻 |
+| 领域 | 可用源 | 备注 |
+|---|---|---|
+| 国际 | BBC、Reuters、纽约时报中文网、France 24、CGTN、Global Times | 前三者直连被墙，走 RSSHub 镜像 |
+| 财经 | 财新、财联社电报、华尔街见闻、东方财富 | 财新走镜像 |
+| 科技 | TechCrunch、钛媒体、The Verge | 直连可用 |
+| 国内 | 中国新闻网、新华社时政、界面新闻 | 直连可用 |
+
+**一键全连**：直接在配置里写镜像地址，其余实例写进 `fallbacks`，脚本按顺序试，任一成功即止：
+
+```yaml
+- id: bbc
+  name: BBC News
+  domain: international
+  url: https://hub.slarker.me/bbc/world
+  fallbacks:
+    - https://rsshub.ktachibana.party/bbc/world
+    - https://rsshub.liumingye.cn/bbc/world
+```
+
+实测可用的 RSSHub 公共实例：`hub.slarker.me`、`rsshub.ktachibana.party`、`rsshub.liumingye.cn`（bbc、reuters、nytimes、caixin、cls 路由都通）。不可达的：`rsshub.app`、`rsshub.rssforever.com`、`hub.injahow.cn`、`rsshub.pseudoyu.com`、`rss.shab.fun`、`rsshub.qufy.me`。
+
+本次全量抓取：790 条 → 保留 360 → 去重 348 → 选 5，四域无空缺；纽约时报中文网与财新的直连失败时自动切到第二实例，日志会打一行 `[镜像] nyt-cn 直连失败，改用 …`。
 
 三件事必须知道：
 
-- **能连不等于能用。** WSJ World 能连，但最新一条是 2025-01-27；人民网能连，最新是 2025-06-05；新华社财经返回的正文是 2022 年旧稿。体检会标“疑似停更”，脚本另外用链接里的日期做二次过滤（本次丢掉 416 条旧稿）。
-- **连不上的**：Reuters、BBC、Al Jazeera、DW、NYT、Guardian、Google News、GDELT API（TLS 失败）、36 氪（返回 HTML）、新浪财经（HTML）、财联社与证券时报（404）、虎嗅（证书失败）。这些留在配置文件注释里，换网络后重新体检即可启用。
+- **能连不等于能用。** WSJ World 能连但最新一条是 2025-01-27；人民网最新 2025-06-05；新华社财经正文是 2022 年旧稿。体检会标“疑似停更”，脚本再用链接日期二次过滤（本次丢掉 430 条旧稿）。
+- **公共镜像随时会挂或限速。** 想稳定就自己起一个 RSSHub：`docker run -d -p 1200:1200 diygod/rsshub`，把 url 换成 `http://本机:1200/bbc/world`，不依赖别人。
 - **正文可能取不到。** TechCrunch 正文 403，只能拿标题与摘要——报告里必须写“正文未取”并下调置信度，不许补写细节。
 
-补源的四条路，按成本从低到高：
-
-1. **自建 RSSHub**（Docker 一行起服务，走自己出口）：微博、澎湃、财联社、知乎、B 站都有现成路由，配置里换成 `http://本机:1200/...` 即可。
-2. **官方站点的 JSON 接口**：统计局、政府网、交易所公告都有结构化接口，比 RSS 稳，写个适配器接进 `fetch_news.py` 就行。
-3. **搜索引擎新闻页**：Bing 新闻页在这网络下可访问（返回 HTML），解析标题与链接可作兜底。
-4. **浏览器渲染抓取**：403 或纯 JS 页面用无头浏览器取正文，代价是慢，适合少量补录。
+其他补源路径，按成本从低到高：官方站点的 JSON 接口（统计局、证券交易所）＞ Bing 新闻页解析（本网络可访问，返回 HTML）＞ 无头浏览器取正文（403 与纯 JS 页面）。
 ## 实证：真实跑过一遍
 
 不是只有样例。2026-12-10 用真实 RSS 跑通了三层链路，产物都在仓库里：

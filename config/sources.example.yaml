@@ -20,6 +20,44 @@ defaults:
 
 sources:
   # ---------- 国际 ----------
+  # BBC / Reuters / NYT 直连被墙，改走 RSSHub 公共实例（第三方镜像），三个实例互为备用。
+  # 2026-12-10 实测：bbc/world 37 条、reuters/world 20 条、nytimes/world 10 条。
+  - id: bbc
+    name: BBC News
+    type: media
+    lang: en
+    domain: international
+    url: https://hub.slarker.me/bbc/world
+    fallbacks:
+      - https://rsshub.ktachibana.party/bbc/world
+      - https://rsshub.liumingye.cn/bbc/world
+    paid: false
+    weight: 0.9
+
+  - id: reuters
+    name: Reuters
+    type: wire
+    lang: en
+    domain: international
+    url: https://hub.slarker.me/reuters/world
+    fallbacks:
+      - https://rsshub.ktachibana.party/reuters/world
+      - https://rsshub.liumingye.cn/reuters/world
+    paid: false
+    weight: 0.95
+
+  - id: nyt-cn
+    name: 纽约时报中文网
+    type: media
+    lang: zh
+    domain: international
+    url: https://hub.slarker.me/nytimes/world
+    fallbacks:
+      - https://rsshub.ktachibana.party/nytimes/world
+      - https://rsshub.liumingye.cn/nytimes/world
+    paid: true
+    weight: 0.85
+
   - id: france24
     name: France 24
     type: media
@@ -49,6 +87,30 @@ sources:
     weight: 0.55
 
   # ---------- 财经 ----------
+  - id: caixin
+    name: 财新网
+    type: media
+    lang: zh
+    domain: finance
+    url: https://hub.slarker.me/caixin/latest
+    fallbacks:
+      - https://rsshub.ktachibana.party/caixin/latest
+      - https://rsshub.liumingye.cn/caixin/latest
+    paid: true
+    weight: 0.9
+
+  - id: cls
+    name: 财联社电报
+    type: wire
+    lang: zh
+    domain: finance
+    url: https://hub.slarker.me/cls/telegraph
+    fallbacks:
+      - https://rsshub.ktachibana.party/cls/telegraph
+      - https://rsshub.liumingye.cn/cls/telegraph
+    paid: false
+    weight: 0.85
+
   - id: wallstreetcn
     name: 华尔街见闻
     type: media
@@ -134,6 +196,13 @@ sources:
 #   GDELT API（TLS handshake 失败）
 #   36 氪（返回 HTML 而非 RSS）、新浪财经（HTML）、网易（空）、证券时报（404）、
 #   财联社（404）、澎湃 feedx 镜像（不可达）、虎嗅（证书校验失败）、NHK World（超时）
+#
+# 第三方镜像（RSSHub 公共实例）2026-12-10 实测可用：
+#   hub.slarker.me          ✓ bbc/reuters/nytimes/caixin/cls
+#   rsshub.ktachibana.party ✓ 同上
+#   rsshub.liumingye.cn     ✓ 同上
+#   rsshub.app、rsshub.rssforever.com、hub.injahow.cn、rsshub.pseudoyu.com 等不可达
+# 直连被墙的源，把 url 写成镜像地址、其余实例写进 fallbacks；脚本失败会自动换下一个。
 #
 # 换网络环境后先跑：python scripts/probe_sources.py --config config/sources.yaml
 

@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-10",
+  "generated_at": "2026-12-10T13:32:13.164435+00:00",
+  "count": 5,
+  "items": [
+    {
+      "no": 1,
+      "title": "Israeli parliament set to vote on Eisenkot coalition government",
+      "link": "https://www.france24.com/en/video/20261210-israeli-parliament-set-to-vote-on-eisenkot-coalition-government",
+      "source": "France 24",
+      "source_type": "media",
+      "domain": "international",
+      "published": "2026-12-10T12:16:12+00:00",
+      "summary": "Israel's parliament will vote Thursday evening on whether to approve a coalition government proposed by opposition leader Gadi Eisenkot. If approved, the new government would unseat Israel's longest-serving prime minister, Benjamin Netanyahu. Eisenkot, a former military chief, has formed a coalition with factions from across the political spectrum. FRANCE 24's International Affairs Editor Kethevane Gorjestani tells us more.",
+      "paid_wall": false,
+      "cross_confirmed": [
+        {
+          "source": "France 24",
+          "title": "Live: Israel on brink of new era as parliament set to vote on Eisenkot government",
+          "link": "https://www.france24.com/en/middle-east/20261210-live-israel-on-brink-of-new-era-as-parliament-set-to-vote-on-eisenkot-government"
+        }
+      ]
+    },
+    {
+      "no": 2,
+      "title": "摩根士丹利调整美联储利率预测 预计明年加息次数增至三次",
+      "link": "https://www.cls.cn/detail/2558991",
+      "source": "财联社电报",
+      "source_type": "wire",
+      "domain": "finance",
+      "published": "2026-12-10T13:11:32+00:00",
+      "summary": "【摩根士丹利调整美联储利率预测 预计明年加息次数增至三次】财联社12月10日电，摩根士丹利经济学家在美联储周三释放最新政策信号后调整利率预测，预计美联储明年将在1月、3月和4月总共加息三次，每次25个基点。Michael Gapen牵头的团队在报告中写道：“美联储认为，经济增长强劲、通胀坚挺、生产率提高以及中性利率上升，为2027年进一步加息50至75个基点提供了理由”，并称“我们预计这些加息将会兑现。”11月中旬时，摩根士丹利的预测是美联储本周三加息25个基点，并在明年至少再加息一次，时间为3月。",
+      "paid_wall": false,
+      "cross_confirmed": [
+        {
+          "source": "界面新闻",
+          "title": "摩根士丹利调整美联储政策预测，预计明年加息三次",
+          "link": "https://www.jiemian.com/article/15433286.html"
+        }
+      ]
+    },
+    {
+      "no": 3,
+      "title": "Government immigration systems around the world exposed millions of people’s passports and travel data",
+      "link": "https://techcrunch.com/2026/12/10/government-immigration-systems-around-the-world-exposed-millions-of-peoples-passports-and-travel-data/",
+      "source": "TechCrunch",
+      "source_type": "media",
+      "domain": "tech",
+      "published": "2026-12-10T13:00:08+00:00",
+      "summary": "A security researcher found several countries' immigration systems exposed to the web. The bugs, now fixed, spilled millions of people's records online.",
+      "paid_wall": false,
+      "cross_confirmed": []
+    },
+    {
+      "no": 4,
+      "title": "商务部新闻发言人就欧盟发布“多元化欧盟”一揽子方案答记者问",
+      "link": "https://www.chinanews.com.cn/cj/2026/12-10/10746485.shtml",
+      "source": "中国新闻网",
+      "source_type": "wire",
+      "domain": "domestic",
+      "published": "2026-12-10T21:15:12+08:00",
+      "summary": "中新网12月10日电 据商务部网站10日消息，商务部新闻发言人就欧盟发布“多元化欧盟”一揽子方案答记者问。",
+      "paid_wall": false,
+      "cross_confirmed": [
+        {
+          "source": "财联社电报",
+          "title": "商务部新闻发言人就欧盟发布“多元化欧盟”一揽子方案答记者问",
+          "link": "https://www.cls.cn/detail/2558993"
+        },
+        {
+          "source": "界面新闻",
+          "title": "商务部新闻发言人就欧盟发布“多元化欧盟”一揽子方案答记者问",
+          "link": "https://www.jiemian.com/article/15433300.html"
+        },
+        {
+          "source": "东方财富",
+          "title": "商务部新闻发言人就欧盟发布“多元化欧盟”一揽子方案答记者问",
+          "link": "https://finance.eastmoney.com/news/1345,202612103952585156.html"
+        }
+      ]
+    },
+    {
+      "no": 5,
+      "title": "*ST华幸：签署重整投资协议 财务投资人拟12亿元受让10亿股转增股票",
+      "link": "https://www.cls.cn/detail/2558963",
+      "source": "财联社电报",
+      "source_type": "wire",
+      "domain": "finance",
+      "published": "2026-12-10T12:48:18+00:00",
+      "summary": "【*ST华幸：签署重整投资协议 财务投资人拟12亿元受让10亿股转增股票】财联社12月10日电，*ST华幸(600340.SH)公告称，公司已与杭州骋风而来、杭州骋风而今、各财务投资人及管理人签署《重整投资协议》。根据协议，财务投资人拟以1.2元/股的价格出资12亿元，受让公司10亿股转增股票，预计占重整后总股本约10.27%。财务投资人包括中信信托、珠海正闻投资、招资夏盛、招资晶策、乔晓辉及魏帅。本次投资有利于推动公司重整工作，改善财务结构，化解债务危机。",
+      "paid_wall": false,
+      "cross_confirmed": [
+        {
+          "source": "界面新闻",
+          "title": "*ST华幸：签署重整投资协议，财务投资人拟12亿元受让10亿股转增股票",
+          "link": "https://www.jiemian.com/article/15433242.html"
+        }
+      ]
+    }
+  ],
+  "selection_notes": [],
+  "stats": {
+    "fetched": 790,
+    "dropped_stale_or_blacklisted": 430,
+    "after_dedupe": 348,
+    "selected": 5
+  }
+}

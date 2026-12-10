@@ -25,10 +25,18 @@ def probe(src, defaults):
     ua = defaults.get("user_agent", "news-analysis-skill/0.3")
     timeout = int(defaults.get("timeout", 12))
     row = {"id": src.get("id"), "domain": src.get("domain"), "name": src.get("name"), "url": url}
-    try:
-        data = fn.fetch(url, timeout=timeout, ua=ua, retries=0)
-    except Exception as e:  # noqa: BLE001
-        row.update(ok=False, reason=f"{type(e).__name__}: {str(e)[:60]}")
+    data, used, last = None, None, ""
+    for cand, kind in [(url, "直连")] + [(u, "镜像") for u in src.get("fallbacks", []) or []]:
+        try:
+            data, used = fn.fetch(cand, timeout=timeout, ua=ua, retries=0), (kind, cand)
+            if src.get("fallbacks") and kind == "镜像":
+                row["via"] = cand
+            break
+        except Exception as e:  # noqa: BLE001
+            last = f"{type(e).__name__}: {str(e)[:50]}"
+            continue
+    if data is None:
+        row.update(ok=False, reason=last or "无响应")
         return row
     try:
         items = fn.parse_feed(data)

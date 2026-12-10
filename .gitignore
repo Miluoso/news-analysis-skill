@@ -14,7 +14,7 @@ archive/monthly/*
 # 真实运行记录，作为闭环证据保留在仓库里
 !archive/daily/2026-12-10.md
 !archive/daily/2026-12-10.json
-!archive/daily/2026-12-10-sources-run2.json
+!archive/daily/2026-12-10-sources-run3.json
 !archive/weekly/weekly-2026-W50.md
 !archive/monthly/monthly-2026-12.md
 
