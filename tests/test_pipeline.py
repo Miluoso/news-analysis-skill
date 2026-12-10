@@ -181,7 +181,8 @@ class ConfigParseTest(unittest.TestCase):
         )
         with tempfile.TemporaryDirectory() as d:
             path = _os.path.join(d, "s.yaml")
-            open(path, "w", encoding="utf-8").write(cfg_text)
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(cfg_text)
             _sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'scripts'))
             import fetch_news
             cfg = fetch_news.load_config(path)
