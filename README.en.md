@@ -46,6 +46,23 @@ Aggregation of seven daily notes; no story is re-analysed. Fewer than five notes
 4. **Industry ranking** — only industries touched by at least two stories or one trend. Policy, technology, demand and capital scored 1–5, minus a compliance penalty of 0–2; composite = mean of four minus penalty. A second table compares the previous two periods, the last period and this period, with the turning month; dropped industries are listed separately with a reason.
 5. **Career accumulation** — frequency of direct impact, the most frequent transmission path and how often it recurred, and whether last month's action was executed, with effect and obstacles.
 
+## Why these dimensions
+
+Each dimension targets a specific failure mode rather than adding angles for completeness.
+
+- **Probabilities need evidence.** Tetlock tracked 284 experts and 82,361 forecasts over two decades; beyond about a year, accuracy approached chance. Brier (1950) made probability forecasts scorable, and only scorable claims can be improved. Hence five bands, each with stated precedent, quantitative signal or official timetable, otherwise "not assessable".
+- **Fixed steps over intuition.** Meehl (1954) on clinical versus statistical prediction; Grove et al. (2000) found mechanical rules equal or superior in a meta-analysis. The fixed seven steps and fixed table columns follow that logic.
+- **Falsification over confirmation.** Most participants in Wason's (1960) 2-4-6 task only tested confirming cases; Nickerson (1998) reviews the bias. So every weekly trend goes through ACH (Heuer 1999): competing hypotheses, refuting evidence, keep the least refuted.
+- **Eight dimensions, not five.** STEEP omits law, ethics and demographics, which often decide regulatory and reputational outcomes. All eight are scanned, and "no significant link" still needs a reason.
+- **Time bands.** Accuracy decays with horizon, so five bands tag every claim with a shelf life; the longest carries confidence.
+- **Framing matters.** Entman (1993) on the four functions of frames, Iyengar (1991) on episodic framing driving individual attribution, Vallone et al. (1985) on the hostile media effect. Hence step 5 and its mandatory emotional-amplification note.
+- **Signals need tiers.** Ansoff (1975) introduced weak-signal response precisely so organisations act before the picture is complete.
+- **Consequences need causal chains.** The futures wheel (Glenn, early 1970s) runs to a third ring, and every ring must read "because A, possibly B".
+- **Scenarios need a black swan.** Shell made scenario planning routine in the 1970s (Wack 1985; Schwartz 1991); the point is decisions that survive several futures, not one forecast. The black swan band (Taleb 2007) is judged by whether it invalidates the other three, not by its probability.
+- **Indicators must be decidable.** Base-rate neglect (Tversky & Kahneman 1974), planning-fallacy underestimation (Buehler et al. 1994) and Flyvbjerg et al. (2002) on 258 transport projects, 86% over budget and a mean overrun of 28% with no improvement across seventy years, all point the same way. So next-week items need indicator, source, threshold and cadence, or they get deleted.
+
+Full rationale, failure modes and 26 references: [`references/95-文献依据.md`](references/95-文献依据.md).
+
 ## Charts
 
 Two for the weekly (trend trajectory, signal scorecard), three for the monthly (multi-dimension radar, industry trend, scenario probability). Only scored dimensions are plotted, insufficient data means no chart, and every chart carries a one-line reading.

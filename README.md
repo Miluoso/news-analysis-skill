@@ -99,6 +99,56 @@
 
 影响频次、最显著的间接传导路径及累计次数、上月行动建议的执行情况（可执行、效果、障碍）。没有反馈数据就只汇总判断，不推断效果。
 
+## 为什么是这些维度
+
+每个维度对应一种具体的判断误差，不是把能想到的角度都列一遍。
+
+**概率必须给依据。** 泰特洛克用二十年追踪了 284 位专家的 82,361 条预测（截至 2003 年），预测期拉到 3–5 年时，专家表现接近随机。Brier（1950）之后概率预测有了可计算的评分，能被事后打分的东西才谈得上改进。所以五级概率必须写先例、量化信号或官方时间表，写不出就写“无法评估”。
+
+**步骤固定，不靠直觉。** Meehl（1954）比较临床判断与统计规则，Grove 等（2000）的元分析结论是机械规则不劣于、通常优于临床直觉。7 步固定顺序、四张表固定列，是同一个思路的落地。
+
+**用证伪代替证实。** Wason（1960）的 2-4-6 任务里，多数受试者只做证实检验；Nickerson（1998）把这称作最普遍的推理偏差。所以周报每条趋势都要过 ACH（Heuer 1999）：并列 2–3 个假设，逐一找反证，留下被推翻最少的那个。
+
+**八维不降级。** STEEP 只有五维，缺法律、伦理、人口统计。监管类事件里决定走向的往往正是这三项：合规成本、价值观冲突、年龄结构带来的需求斜率。所以 STEEPLED 八维全扫，“无显著关联”也要写理由。
+
+**时间要分档。** 预测精度随跨度衰减，是泰特洛克研究里最稳定的发现之一。五档时间（已发生、1–3 个月、3–6 个月、6–12 个月、12–36 个月）让长周期结论自带保质期，最长一档强制附置信度。
+
+**框架要识别。** Entman（1993）把框架拆成定义问题、诊断原因、道德判断、提出方案四个功能；Iyengar（1991）发现情节式报道会让观众把结构问题归因于个人；Vallone 等（1985）的敌意媒体实验显示，同一段报道会被对立双方都判为偏向对方。所以日报第 5 步要标基础框架和叙事类型，出现细节、人情味或冲突时强制加情绪提示。
+
+**信号要分层。** Ansoff（1975）提出弱信号管理，目的是让人在信息还不完整时就开始响应，而不是等信号坐实。弱信号、强信号、既定趋势三层，防止把新苗头与已知趋势并列。
+
+**推演要有因果链。** Futures Wheel（Glenn，1970 年代初）通常做到第三层，纪律是每个后果都能写成“因为 A，所以可能 B”，写不出因果链的删掉。
+
+**情景要有黑天鹅。** 壳牌在 1970 年代把情景规划变成常规工具（Wack 1985；Schwartz 1991），重点不是预测单一未来，而是让决策在多种未来下都不至于崩。黑天鹅一档（Taleb 2007）不看概率大小，看它一旦发生会不会推翻另外三档的假设。
+
+**指标必须可判。** Tversky 与 Kahneman（1974）的基率忽视、Buehler 等（1994）对完成时间的低估、Flyvbjerg 等（2002）对 258 个交通项目的研究（86% 超支，平均超 28%，铁路平均超 44.7%，七十年没有改善），都说明人对“按计划走”系统性乐观。所以下周关注必须写指标、来源、阈值、频率，写不出来源就删。
+
+每个维度的完整说明、失效模式和落点，见 [references/95-文献依据.md](references/95-文献依据.md)。
+
+## 主要文献
+
+- Tetlock, P. E. (2005). *Expert Political Judgment*. Princeton University Press.
+- Tetlock, P. E., & Gardner, D. (2015). *Superforecasting*. Crown.
+- Mellers, B., et al. (2015). Identifying and cultivating superforecasters. *Psychological Science*, 26(1), 93–98.
+- Brier, G. W. (1950). Verification of forecasts expressed in terms of probability. *Monthly Weather Review*, 78(1), 1–3.
+- Meehl, P. E. (1954). *Clinical versus Statistical Prediction*. University of Minnesota Press.
+- Grove, W. M., et al. (2000). Clinical versus mechanical prediction: A meta-analysis. *Psychological Assessment*, 12(1), 19–30.
+- Ansoff, H. I. (1975). Managing strategic surprise by response to weak signals. *California Management Review*, 18(2), 21–33. [doi](https://doi.org/10.2307/41164635)
+- Heuer, R. J. (1999). *Psychology of Intelligence Analysis*. CIA Center for the Study of Intelligence.
+- Wason, P. C. (1960). On the failure to eliminate hypotheses in a conceptual task. *Quarterly Journal of Experimental Psychology*, 12(3), 129–140.
+- Nickerson, R. S. (1998). Confirmation bias: A ubiquitous phenomenon in many guises. *Review of General Psychology*, 2(2), 175–220.
+- Entman, R. M. (1993). Framing: Toward clarification of a fractured paradigm. *Journal of Communication*, 43(4), 51–58.
+- Iyengar, S. (1991). *Is Anyone Responsible?* University of Chicago Press.
+- Vallone, R. P., Ross, L., & Lepper, M. R. (1985). The hostile media phenomenon. *JPSP*, 48(3), 577–588.
+- Flyvbjerg, B., Holm, M. S., & Buhl, S. (2002). Underestimating costs in public works projects. *JAPA*, 68(3), 279–295. [doi](https://doi.org/10.1080/01944360208976273)
+- Tversky, A., & Kahneman, D. (1974). Judgment under uncertainty. *Science*, 185(4157), 1124–1131.
+- Wack, P. (1985). Scenarios: Uncharted waters ahead. *Harvard Business Review*, 63(5), 73–89.
+- Schwartz, P. (1991). *The Art of the Long View*. Doubleday.
+- Taleb, N. N. (2007). *The Black Swan*. Random House.
+- Glenn, J. C. (2009). The Futures Wheel. In *Futures Research Methodology 3.0*. Millennium Project.
+
+完整清单（26 条，含后见之明偏差、计划谬误、群体思维等）在 [references/95-文献依据.md](references/95-文献依据.md)。
+
 ## 图表
 
 周报两张：趋势强度轨迹（周次 × 弱/强/既定，拐点加重）、信号评分卡（影响 × 新颖性，气泡大小是可行动性）。月报三张：多维雷达（四条轴对比进入情景分析的趋势）、行业前景走势（三期分数加排名）、情景概率（四档堆叠）。
