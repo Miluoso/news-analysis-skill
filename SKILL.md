@@ -2,7 +2,7 @@
 name: news-analysis
 description: 新闻分析：日报（当日新闻逐条拆解）、周报（信号对账 + STEEPLED 八维 + ACH + 二阶后果）、月报（趋势三表 + 四档情景 + 行业前景排行），含职业影响。当用户要求"今日日报 / 本周周报 / 本月月报 / 分析这条新闻 / 趋势预测 / 对我的职业有什么影响 / 行业前景"时使用。
 license: MIT
-version: 0.3.0
+version: 0.4.0
 ---
 
 # 新闻分析
@@ -76,16 +76,17 @@ python scripts/score_brier.py
 |---|---|
 | `references/00-数据采集与存档.md` | 抓取、去重、选条、存档命名 |
 | `references/10-日报.md` | 7 步、整体评估、职业影响 |
+| `references/12-深度内参.md` | deep 档：八步框架、板块分组、大盘总结 |
+| `references/14-预测台账.md` | 概率记账与 Brier 记分口径 |
 | `references/20-周报.md` | 信号汇总、趋势深度、二阶后果、机会、下周指标 |
 | `references/30-月报.md` | 三表、四档情景、行业排行 |
 | `references/40-可视化.md` | 五张图的字段与配色 |
+| `references/90-框架来源.md` | 每个框架的方法出处 |
 | `references/95-文献依据.md` | 每个维度的依据与出处 |
+| `references/98-质检清单.md` | 机器查不了的语义复核，抽查用 |
 | `scripts/validate_report.py` | 硬规则校验（提交前必跑） |
-| `references/12-深度内参.md` | deep 档：八步框架、板块分组、大盘总结 |
-| `references/14-预测台账.md` | 概率记账与 Brier 记分口径 |
 | `scripts/log_predictions.py` | 从报告抽取概率、回填结果 |
 | `scripts/score_brier.py` | Brier 分数、基线对比、区分度 |
-| `references/98-质检清单.md` | 机器查不了的语义复核，抽查用 |
 | `scripts/probe_sources.py` | 更换网络或抓取异常时先体检信息源 |
 | `scripts/fetch_news.py` / `make_charts.py` | 抓取 / 出图 |
 
