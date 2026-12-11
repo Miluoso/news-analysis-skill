@@ -93,6 +93,18 @@ python scripts/probe_sources.py --config config/sources.yaml
 
 校验器覆盖形式层：结构、字段、编号、字数、词表、重复句。语义层判断（依据是否成立、因果链各层是否独立、数量级是否自洽）不在此范围，由人审清单 [references/98-质检清单.md](references/98-质检清单.md) 承担，共 10 项。
 
+## 预测台账
+
+报告里的概率会被抽成可回填的记录，事后用 Brier 分数检验判断是否优于不做判断。
+
+```bash
+python scripts/log_predictions.py archive/daily/2026-12-10.md     # 记账
+python scripts/log_predictions.py --resolve 9d04e4ae --outcome 1   # 回填
+python scripts/score_brier.py                                     # 记分
+```
+
+台账在 `archive/predictions/ledger.csv`，字段含区间上下界、中点、期限、状态、结果与 Brier 分量；记分输出 Brier、基准率基线、命中率、区分度与分箱可靠度。口径见 [references/14-预测台账.md](references/14-预测台账.md)。
+
 ## 一致性检查
 
 规则、校验器、测试、文档、样例、安装包六处需要保持一致，由脚本统一核对：

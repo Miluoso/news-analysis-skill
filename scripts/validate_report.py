@@ -141,6 +141,18 @@ def check_common(text, issues):
         for v in VAGUE_PRED:
             if v in ln:
                 issues.append(Issue("H3", "error", f"无约束预测“{v}”", i, "改写成两条分支"))
+    # 概率必须给区间，否则无法进台账（H3）：只看正文，不看表格与“可能上升”这类普通表述
+    for i, ln in enumerate(lines_of(text), 1):
+        if ln.strip().startswith("|"):
+            continue
+        for w in PROB:
+            if not re.search(rf"{w}\s*[（(]|概率[^。；]{{0,12}}{w}", ln):
+                continue
+            if not re.search(r"\d{1,3}\s*[–\-~至]\s*\d{1,3}\s*%", ln):
+                issues.append(Issue("H3", "warn", f"概率表述“{w}”未给区间，无法计入台账", i,
+                                    "写成“很可能（61–90%）”这样的区间"))
+                break
+
     # 图表与读图（H14）
     lines = lines_of(text)
     for i, ln in enumerate(lines):

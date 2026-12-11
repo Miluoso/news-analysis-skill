@@ -429,5 +429,40 @@ class DeepModeTest(unittest.TestCase):
         self.assertIn("H2", errs)
 
 
+
+class LedgerTest(unittest.TestCase):
+    def test_parse_claims(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+        import log_predictions as lp
+        with open(os.path.join(os.path.dirname(__file__), "..", "examples", "daily-2026-12-10.md"),
+                  encoding="utf-8") as fh:
+            text = fh.read()
+        import tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as fh:
+            fh.write(text)
+            path = fh.name
+        try:
+            claims = lp.parse_claims(path)
+        finally:
+            os.unlink(path)
+        self.assertTrue(claims)
+        for c in claims:
+            self.assertGreaterEqual(c["p_low"], 0)
+            self.assertLessEqual(c["p_high"], 100)
+            self.assertLessEqual(c["p_low"], c["p_high"])
+
+    def test_brier_math(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+        import score_brier as sb
+        rows = [
+            {"status": "resolved", "outcome": "1", "p_mid": "0.75"},
+            {"status": "resolved", "outcome": "0", "p_mid": "0.50"},
+            {"status": "pending", "outcome": "", "p_mid": "0.60"},
+        ]
+        r = sb.score(rows)
+        self.assertEqual(r["resolved"], 2)
+        self.assertAlmostEqual(r["brier"], round((0.25 ** 2 + 0.5 ** 2) / 2, 4))
+
+
 if __name__ == "__main__":
     unittest.main()

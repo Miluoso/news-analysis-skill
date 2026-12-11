@@ -16,6 +16,9 @@ archive/monthly/*
 !archive/daily/2026-12-10.json
 !archive/weekly/weekly-2026-W50.md
 !archive/monthly/monthly-2026-12.md
+!archive/predictions/.gitkeep
+!archive/predictions/ledger.csv
+archive/predictions/*
 
 # 本地配置（含个人订阅源）
 config/sources.yaml

@@ -81,6 +81,18 @@ Working instances: `hub.slarker.me`, `rsshub.ktachibana.party`, `rsshub.liumingy
 | Weekly | [archive/weekly/weekly-2026-W50.md](archive/weekly/weekly-2026-W50.md) | 994 chars, 1/7 days covered, confidence downgraded, validation passed |
 | Monthly | [archive/monthly/monthly-2026-12.md](archive/monthly/monthly-2026-12.md) | 798 chars, first issue, 1/4 weeks covered, validation passed |
 
+## Prediction ledger
+
+Every probability in a report becomes a record that can be resolved later, and the Brier score answers whether the calls beat not calling at all.
+
+```bash
+python scripts/log_predictions.py archive/daily/2026-12-10.md
+python scripts/log_predictions.py --resolve 9d04e4ae --outcome 1
+python scripts/score_brier.py
+```
+
+The ledger lives in `archive/predictions/ledger.csv` with interval bounds, midpoint, horizon, status, outcome and the Brier component. Scoring reports the Brier score, the base-rate baseline, hit rate, discrimination and per-bin reliability. Definitions are in [references/14-预测台账.md](references/14-预测台账.md).
+
 ## Validation scope
 
 The validator covers the formal layer: structure, required fields, IDs, length, word lists, repeated sentences. Semantic judgement (whether evidence holds, whether each link in a causal chain stands alone, whether magnitudes are consistent) is out of scope and handled by the manual checklist in [references/98-质检清单.md](references/98-质检清单.md), 10 items.

@@ -143,6 +143,21 @@ def check_mode_docs(problems):
                 problems.append(f"{rel} 未标注 {token} 档篇幅，与校验器不一致")
 
 
+def check_ledger(problems):
+    """预测台账：脚本、规范、SKILL 引用三处齐全。"""
+    for rel in ("scripts/log_predictions.py", "scripts/score_brier.py", "references/14-预测台账.md"):
+        if not os.path.exists(os.path.join(ROOT, rel)):
+            problems.append(f"缺少台账组件：{rel}")
+    skill = read("SKILL.md")
+    for token in ("log_predictions", "score_brier", "14-预测台账"):
+        if token not in skill:
+            problems.append(f"SKILL.md 未引用 {token}")
+    head = read("scripts/log_predictions.py")
+    for field in ("p_low", "p_mid", "outcome", "brier"):
+        if field not in head:
+            problems.append(f"台账字段缺失：{field}")
+
+
 def check_zip(problems):
     path = os.path.join(ROOT, ZIP)
     if not os.path.exists(path):
@@ -170,6 +185,7 @@ def main():
     check_real_runs(problems)
     check_review_checklist(problems)
     check_mode_docs(problems)
+    check_ledger(problems)
     check_zip(problems)
     check_doc_scripts(problems)
 

@@ -21,7 +21,7 @@ version: 0.3.0
 
 deep 仅用于日报：八步框架、STEEPLED 八维下沉到单条、四板块分组、大盘总结三节，规范见 `references/12-深度内参.md`。单条 900 字下限由校验器强制。
 
-## 二、执行顺序（四步，不要跳）
+## 二、执行顺序（五步，不要跳）
 
 1. **读输入**：出周报先读 `archive/daily/` 最近 7 天；出月报先读 `archive/weekly/` 最近 4 周。不足 5 天日报就在开头写“覆盖不足 X/7，置信度降级”。日报没有存档可读时，用用户给的新闻或 `scripts/fetch_news.py` 抓的候选。
 2. **按模板写**：日报 `references/10-日报.md`，周报 `references/20-周报.md`，月报 `references/30-月报.md`。模板里的表格列名照抄，别改。
@@ -32,7 +32,14 @@ python scripts/validate_report.py archive/daily/daily-YYYY-MM-DD.md --mode lite
 ```
 
 有 `[ERROR]` 就按提示改，改完重跑，直到输出“通过”。**没跑校验的报告不算完成。**
-4. **存档**：`archive/daily/daily-YYYY-MM-DD.md`、`archive/weekly/weekly-YYYY-Www.md`、`archive/monthly/monthly-YYYY-MM.md`。
+
+4. **存档**：`archive/daily/YYYY-MM-DD.md`、`archive/weekly/weekly-YYYY-Www.md`、`archive/monthly/monthly-YYYY-MM.md`。
+5. **记账**：日报定稿后把概率写进台账，到期回填，月度看 Brier 是否优于基线：
+
+```bash
+python scripts/log_predictions.py archive/daily/YYYY-MM-DD.md
+python scripts/score_brier.py
+```
 
 ## 三、十五条硬规则
 
@@ -75,6 +82,9 @@ python scripts/validate_report.py archive/daily/daily-YYYY-MM-DD.md --mode lite
 | `references/95-文献依据.md` | 每个维度的依据与出处 |
 | `scripts/validate_report.py` | 硬规则校验（提交前必跑） |
 | `references/12-深度内参.md` | deep 档：八步框架、板块分组、大盘总结 |
+| `references/14-预测台账.md` | 概率记账与 Brier 记分口径 |
+| `scripts/log_predictions.py` | 从报告抽取概率、回填结果 |
+| `scripts/score_brier.py` | Brier 分数、基线对比、区分度 |
 | `references/98-质检清单.md` | 机器查不了的语义复核，抽查用 |
 | `scripts/probe_sources.py` | 更换网络或抓取异常时先体检信息源 |
 | `scripts/fetch_news.py` / `make_charts.py` | 抓取 / 出图 |
