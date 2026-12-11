@@ -475,6 +475,33 @@ class LedgerTest(unittest.TestCase):
         self.assertGreater(r["bss"], 0)
         self.assertEqual(r["stage"], "方法演示")
 
+    def test_three_baselines_and_extra_metrics(self):
+        rows = [
+            {"p": 0.755, "outcome": 1, "baseline": 0.5, "horizon": "1m", "basis": "先例"},
+            {"p": 0.505, "outcome": 0, "baseline": 0.5, "horizon": "1m", "basis": "官方时间表"},
+        ]
+        r = self.sf.report(rows, boot=100)
+        self.assertEqual(set(r["baselines"]), {"fixed_0.5", "climate", "mechanical_rule"})
+        self.assertAlmostEqual(r["baselines"]["fixed_0.5"]["bs"], 0.25)
+        self.assertIn("hit_rate", r)
+        self.assertIn("discrimination", r)
+
+    def test_export_csv(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            ledger = os.path.join(d, "l.jsonl")
+            out = os.path.join(d, "l.csv")
+            with open(ledger, "w", encoding="utf-8") as fh:
+                fh.write('{"id":"P-1","made_at":"2026-12-01T00:00:00+00:00","text":"t","event_def":"e",'
+                         '"p":0.505,"p_band":"41–60%","basis":"先例","horizon":"1m",'
+                         '"resolve_by":"2027-01-01T00:00:00+00:00","outcome":null,"resolved_at":null,'
+                         '"outcome_src":null,"source_refs":["x#1"],"baseline":0.5,"notes":""}\n')
+            n = self.lp.export_csv(ledger, out)
+            self.assertEqual(n, 1)
+            with open(out, encoding="utf-8") as fh:
+                head = fh.readline()
+            self.assertIn("p_band", head)
+
     def test_ledger_rules(self):
         import json as _json
         import tempfile

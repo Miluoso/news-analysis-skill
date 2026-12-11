@@ -72,6 +72,11 @@ def decomposition(pairs):
     }
 
 
+def rule_prob(rec):
+    """机械规则基线（替代评分卡规则的代理）：含官方时间表 → 0.7，其余 → 0.3。"""
+    return 0.7 if "官方时间表" in (rec.get("basis") or "") else 0.3
+
+
 def report(rows, boot=2000):
     done = [r for r in rows if r.get("outcome") is not None]
     out = {"total": len(rows), "resolved": len(done), "pending": len(rows) - len(done)}
@@ -79,14 +84,26 @@ def report(rows, boot=2000):
         return out
     pairs = [(float(r["p"]), int(r["outcome"])) for r in done]
     bs = brier(pairs)
-    base_pairs = [(float(r.get("baseline") or 0.5), int(r["outcome"])) for r in done]
-    bs_base = brier(base_pairs)
+    fixed = brier([(0.5, y) for _, y in pairs])
+    climate = brier([(float(r.get("baseline") or 0.5), int(r["outcome"])) for r in done])
+    rule = brier([(rule_prob(r), int(r["outcome"])) for r in done])
     lo, hi = bootstrap_ci(pairs, boot)
     dec = decomposition(pairs)
+    base_rate = sum(y for _, y in pairs) / len(pairs)
+    pos = [p for p, y in pairs if y == 1]
+    neg = [p for p, y in pairs if y == 0]
     out.update({
         "bs": round(bs, 4),
-        "bs_baseline": round(bs_base, 4),
-        "bss": round(1 - bs / bs_base, 4) if bs_base else None,
+        "bs_baseline": round(climate, 4),
+        "bss": round(1 - bs / climate, 4) if climate else None,
+        "baselines": {
+            "fixed_0.5": {"bs": round(fixed, 4), "bss": round(1 - bs / fixed, 4) if fixed else None},
+            "climate": {"bs": round(climate, 4), "bss": round(1 - bs / climate, 4) if climate else None},
+            "mechanical_rule": {"bs": round(rule, 4), "bss": round(1 - bs / rule, 4) if rule else None},
+        },
+        "base_rate": round(base_rate, 4),
+        "hit_rate": round(sum(1 for p, y in pairs if (p >= 0.5) == (y == 1)) / len(pairs), 4),
+        "discrimination": round((sum(pos) / len(pos) if pos else 0) - (sum(neg) / len(neg) if neg else 0), 4),
         "ci95": [lo, hi],
         "decomposition": {k: dec[k] for k in ("unc", "rel", "res")},
         "bins": dec["bins"],
@@ -120,7 +137,10 @@ def main():
     if not s["resolved"]:
         print("尚无已回填预测，Brier 无法计算。")
         return 0
-    print(f"BS {s['bs']}  基线 BS {s['bs_baseline']}  BSS {s['bss']}  95%CI [{s['ci95'][0]}, {s['ci95'][1]}]")
+    print(f"BS {s['bs']}  95%CI [{s['ci95'][0]}, {s['ci95'][1]}]  基准率 {s['base_rate']}")
+    for name, b in s["baselines"].items():
+        print(f"  对 {name:<16} BS {b['bs']:<7} BSS {b['bss']}")
+    print(f"命中率 {s['hit_rate']}  区分度 {s['discrimination']}")
     d = s["decomposition"]
     print(f"分解：unc {d['unc']}  rel {d['rel']}  res {d['res']}（rel 越小越好，res 越大越好）")
     print(f"阶段：{s['stage']}（回填 {s['resolved']} 条，门槛 {MIN_REPORT} 条）")

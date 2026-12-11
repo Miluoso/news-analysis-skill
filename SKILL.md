@@ -88,7 +88,8 @@ python scripts/score_forecasts.py
 | `scripts/validate_report.py` | 硬规则校验（提交前必跑） |
 | `scripts/log_predictions.py` | 抽取概率写入 JSONL、回填结果 |
 | `scripts/freeze_baseline.py` | 冻结气候态基线 |
-| `scripts/score_forecasts.py` | Brier / BSS / 分解 / bootstrap CI |
+| `scripts/score_forecasts.py` | BS / BSS / 分解 / bootstrap CI / 三种基线 |
+| `scripts/score_brier.py` | 同一算法的简版入口：BS / 命中率 / 区分度 / 分箱 |
 | `scripts/make_calibration.py` | 校准图 SVG |
 | `scripts/validate_ledger.py` | 台账字段与时间顺序校验 |
 | `scripts/probe_sources.py` | 更换网络或抓取异常时先体检信息源 |

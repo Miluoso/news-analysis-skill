@@ -106,7 +106,7 @@ python scripts/make_calibration.py                               # 校准图
 python scripts/validate_ledger.py                                # 台账体检
 ```
 
-台账 `archive/predictions/predictions.jsonl` 字段含点概率、原始区间、依据类型、视野、冻结的判定截止日、结果与判定来源；记分输出 Brier、基线对比、三项分解、bootstrap 95% 区间，按视野与依据分组。回填不足 100 条只报“方法演示”。口径与红线见 [references/14-预测台账.md](references/14-预测台账.md)。
+JSONL 为唯一事实来源，CSV 为导出视图（`--export-csv`）。记分两个入口同源：`score_forecasts.py` 给 Brier、BSS、三项分解、bootstrap 95% 区间、按视野与依据分组，并对 0.5、气候态、机械规则三种基线各算一次 BSS；`score_brier.py` 给 BS、命中率、区分度与分箱可靠度。回填不足 100 条只报“方法演示”。口径与红线见 [references/14-预测台账.md](references/14-预测台账.md)。
 
 ## 一致性检查
 

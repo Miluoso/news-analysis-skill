@@ -94,7 +94,7 @@ python scripts/make_calibration.py
 python scripts/validate_ledger.py
 ```
 
-Records carry the point probability, the original band, evidence type, horizon, a frozen resolution deadline, the outcome and its source. Scoring reports BS, BSS against the frozen baseline, the uncertainty/reliability/resolution decomposition and a bootstrap 95% interval, grouped by horizon and evidence type. Below 100 resolutions the output is labelled a method demonstration. See [references/14-预测台账.md](references/14-预测台账.md).
+Records carry the point probability, the original band, evidence type, horizon, a frozen resolution deadline, the outcome and its source. JSONL is the single source of truth and CSV is an export view (`--export-csv`). Two entry points share one engine: `score_forecasts.py` reports BS, the uncertainty/reliability/resolution decomposition, a bootstrap 95% interval, per-horizon and per-evidence groups, and BSS against three references (fixed 0.5, climate, mechanical rule); `score_brier.py` reports BS, hit rate, discrimination and reliability bins. Below 100 resolutions the output is labelled a method demonstration. See [references/14-预测台账.md](references/14-预测台账.md).
 
 ## Validation scope
 

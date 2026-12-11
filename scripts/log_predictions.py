@@ -233,6 +233,27 @@ def resolve(ledger, pid, outcome, src=None, when=None):
     return hit
 
 
+CSV_FIELDS = ["id", "made_at", "text", "event_def", "p", "p_band", "basis", "horizon",
+              "resolve_by", "outcome", "resolved_at", "outcome_src", "source_refs",
+              "baseline", "notes"]
+
+
+def export_csv(ledger, out):
+    """JSONL → CSV，便于表格查看；JSONL 始终是唯一事实来源。"""
+    import csv
+    rows = load(ledger)
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+    with open(out, "w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=CSV_FIELDS)
+        w.writeheader()
+        for r in rows:
+            row = {k: r.get(k, "") for k in CSV_FIELDS}
+            if isinstance(row["source_refs"], list):
+                row["source_refs"] = ";".join(row["source_refs"])
+            w.writerow(row)
+    return len(rows)
+
+
 def main():
     ap = argparse.ArgumentParser(description="预测台账（JSONL）")
     ap.add_argument("paths", nargs="*")
@@ -243,7 +264,13 @@ def main():
     ap.add_argument("--outcome", type=int, choices=[0, 1])
     ap.add_argument("--src", default=None)
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--export-csv", dest="export_csv", default=None)
     args = ap.parse_args()
+
+    if args.export_csv:
+        n = export_csv(args.ledger, args.export_csv)
+        print(f"已导出 {n} 条 → {args.export_csv}（JSONL 仍为唯一事实来源）")
+        return 0
 
     if args.resolve:
         if args.outcome is None:

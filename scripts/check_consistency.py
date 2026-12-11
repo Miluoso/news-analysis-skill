@@ -151,7 +151,7 @@ def check_ledger(problems):
         if not os.path.exists(os.path.join(ROOT, rel)):
             problems.append(f"缺少台账组件：{rel}")
     skill = read("SKILL.md")
-    for token in ("log_predictions", "score_forecasts", "freeze_baseline",
+    for token in ("log_predictions", "score_forecasts", "score_brier", "freeze_baseline",
                   "make_calibration", "validate_ledger", "14-预测台账"):
         if token not in skill:
             problems.append(f"SKILL.md 未引用 {token}")
