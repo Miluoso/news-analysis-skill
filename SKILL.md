@@ -9,14 +9,17 @@ version: 0.3.0
 
 三层：日报采数据，周报提炼趋势，月报推演情景。周报读日报存档，月报读周报存档，不凭空生成。
 
-## 一、两个模式
+## 一、三档输出
 
 | | 日报 | 周报 | 月报 |
 |---|---|---|---|
 | **lite（默认）** | 3 条，≤1600 字 | 1 个趋势深度，≤1300 字 | 1 个情景分析，≤1600 字 |
 | **full** | 5 条，≤1900 字 | 1–2 个趋势，≤1800 字 | 1–2 个情景，≤2500 字 |
+| **deep** | 10–15 条，单条 900–1500 字，八步框架 | — | — |
 
-用户说“完整版”“深度模式”时切 full，其余情况一律 lite。字数不含表格。
+默认 lite；用户说“完整版”切 full；说“深度内参”“逐条读透”切 deep。字数不含表格。
+
+deep 仅用于日报：八步框架、STEEPLED 八维下沉到单条、四板块分组、大盘总结三节，规范见 `references/12-深度内参.md`。单条 900 字下限由校验器强制。
 
 ## 二、执行顺序（四步，不要跳）
 
@@ -71,6 +74,7 @@ python scripts/validate_report.py archive/daily/daily-YYYY-MM-DD.md --mode lite
 | `references/40-可视化.md` | 五张图的字段与配色 |
 | `references/95-文献依据.md` | 每个维度的依据与出处 |
 | `scripts/validate_report.py` | 硬规则校验（提交前必跑） |
+| `references/12-深度内参.md` | deep 档：八步框架、板块分组、大盘总结 |
 | `references/98-质检清单.md` | 机器查不了的语义复核，抽查用 |
 | `scripts/probe_sources.py` | 更换网络或抓取异常时先体检信息源 |
 | `scripts/fetch_news.py` / `make_charts.py` | 抓取 / 出图 |

@@ -15,6 +15,7 @@
 任何一项不通过，退出码 1。CI 每次推送都跑。
 """
 
+import io
 import os
 import re
 import subprocess
@@ -122,6 +123,14 @@ def check_review_checklist(problems):
 
 def check_mode_docs(problems):
     """模块规范必须写明 lite/full 两档，否则会与校验器脱节。"""
+    deep = os.path.join(ROOT, "references/12-深度内参.md")
+    if not os.path.exists(deep):
+        problems.append("缺少深度档规范：references/12-深度内参.md")
+    elif "deep" not in io.open(deep, encoding="utf-8").read():
+        problems.append("references/12-深度内参.md 未标注 deep 档")
+    skill = read("SKILL.md")
+    if "deep" not in skill:
+        problems.append("SKILL.md 未标注 deep 档")
     for rel in ("references/10-日报.md", "references/20-周报.md", "references/30-月报.md"):
         path = os.path.join(ROOT, rel)
         if not os.path.exists(path):

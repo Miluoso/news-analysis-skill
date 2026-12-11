@@ -41,7 +41,8 @@ RULES = {
 
 LIMITS = {
     "daily": {"lite": {"total": 1600, "story": 400, "stories": 3},
-              "full": {"total": 1900, "story": 260, "stories": 5}},
+              "full": {"total": 1900, "story": 260, "stories": 5},
+              "deep": {"total": None, "story": 1500, "story_min": 900, "stories": (10, 15)}},
     "weekly": {"lite": {"total": 1300}, "full": {"total": 1800}},
     "monthly": {"lite": {"total": 1600}, "full": {"total": 2500}},
 }
@@ -170,7 +171,7 @@ def check_common(text, issues):
 def check_length(text, kind, mode, issues):
     limit = LIMITS[kind][mode]
     n = visible_chars(text)
-    if n > limit["total"]:
+    if limit.get("total") and n > limit["total"]:
         issues.append(Issue("H1", "error", f"总字数 {n} 超出上限 {limit['total']}（{mode} 模式）",
                             hint="先压报道框架与驱动归因，不要砍依据"))
 
@@ -191,13 +192,21 @@ def check_daily(text, mode, issues):
         issues.append(Issue("H2", "error", "找不到新闻分节（## 新闻 …）", hint="每条新闻一个二级标题"))
         return
     expect = LIMITS["daily"][mode].get("stories", 5)
-    if len(blocks) != expect:
+    if isinstance(expect, tuple):
+        low, high = expect
+        if not (low <= len(blocks) <= high):
+            issues.append(Issue("H2", "error", f"{mode} 模式要求 {low}–{high} 条，实际 {len(blocks)} 条"))
+    elif len(blocks) != expect:
         issues.append(Issue("H2", "warn", f"{mode} 模式要求 {expect} 条，实际 {len(blocks)} 条",
                             hint="不足要写空缺补位说明"))
 
     per = LIMITS["daily"][mode]["story"]
+    floor = LIMITS["daily"][mode].get("story_min")
     for body, ln in blocks:
         n = visible_chars(body)
+        if floor and n < floor:
+            issues.append(Issue("H1", "error", f"单条 {n} 字，低于深度档下限 {floor}",
+                                ln, "展开到预期差、八维与传导链，不要写成电报体"))
         if n > int(per * 1.1):
             issues.append(Issue("H1", "warn", f"单条 {n} 字，超过单条预算 {per}", ln))
 
@@ -234,10 +243,35 @@ def check_daily(text, mode, issues):
         if "投射层" in body and not re.search(r"降一级|降级", body):
             issues.append(Issue("H3", "warn", "标了投射层但没写置信度降一级", ln))
 
+        if mode == "deep":
+            rows = [c.strip().strip("|").split("|")[0].strip()
+                    for c in body.splitlines() if c.strip().startswith("|")]
+            miss = [d for d in STEEPLED if d not in rows]
+            if miss:
+                issues.append(Issue("H6", "error", f"单条 STEEPLED 缺行：{'、'.join(miss)}", ln))
+            if "排除" not in body:
+                issues.append(Issue("H2", "error", "缺排除干扰因素", ln, "写明哪个看似相关的因素不是主因"))
+            if not (re.search(r"预期", body) and re.search(r"实际", body)):
+                issues.append(Issue("H2", "error", "缺预期差（预期 X / 实际 Y）", ln))
+            evid = len(re.findall(r"依据[一二三1-3]|依据[：:]", body))
+            if evid < 2:
+                issues.append(Issue("H3", "error", f"概率依据只有 {evid} 条，深度档要求 2 条以上", ln))
+            if len(re.findall(r"^[-*]\s*(?:\*\*)?\[?[^\n]{0,12}(?:群体|方)", body, re.M)) < 2 and "其他群体" not in body:
+                issues.append(Issue("H2", "warn", "其他受影响群体不足 2 个", ln))
+
         # 框架情绪提示（H12）
         if any(f in body for f in EMOTION_FRAMES) and not re.search(r"情绪|放大", body):
             issues.append(Issue("H12", "error", "出现细节/人情味/冲突框架，但没写情绪放大提示", ln,
                                 "加一句“本报道可能放大情绪反应”"))
+
+    if mode == "deep":
+        for board in ("宏观", "国际", "资本", "科技"):
+            if board not in text:
+                issues.append(Issue("H2", "error", f"缺板块：{board}", hint="十条按四大板块分组"))
+        tail = next((v for k, v in sections(text).items() if "总结" in k or "大盘" in k), "")
+        for need in ("共性信号", "跨域", "风险矩阵", "方法论"):
+            if need not in tail:
+                issues.append(Issue("H2", "error", f"大盘总结缺“{need}”"))
 
     sec = sections(text)
     overall = next((v for k, v in sec.items() if "整体评估" in k), "")
@@ -405,7 +439,7 @@ def main():
     ap = argparse.ArgumentParser(description="按硬规则校验报告")
     ap.add_argument("paths", nargs="+")
     ap.add_argument("--kind", choices=["daily", "weekly", "monthly"])
-    ap.add_argument("--mode", choices=["lite", "full"], default="lite")
+    ap.add_argument("--mode", choices=["lite", "full", "deep"], default="lite")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
@@ -418,6 +452,9 @@ def main():
         kind = args.kind or guess_kind(p, text)
         if not kind:
             print(f"无法判断报告类型：{p}（用 --kind 指定）", file=sys.stderr)
+            return 2
+        if args.mode == "deep" and kind != "daily":
+            print(f"{p}: 深度档仅用于日报，周报月报请用 lite/full", file=sys.stderr)
             return 2
         issues = validate(text, kind, args.mode)
         payload[p] = {"kind": kind, "mode": args.mode, "chars": visible_chars(text),

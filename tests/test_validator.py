@@ -307,5 +307,127 @@ class MetaTest(unittest.TestCase):
         self.assertGreaterEqual(len(v.RULES), 15)
 
 
+
+def build_deep(story_extra="", n_stories=10):
+    """构造 deep 档日报：10 条，每条含八步、八维表、排除、预期差、双依据。"""
+    filler = "本条依据来自当期披露文件与同期可比案例，量级与口径已交叉核对。" * 6
+    story = """## 新闻 {i} · 测试条目 {i}
+
+```
+信源：测试源　官方机构　可信度：高
+```
+依据：第一手文件，条款与金额可逐项核对。
+
+1. 事实：正文披露金额 {amt} 亿元、覆盖 12 省，执行日期 2027-01-01。
+2. 观点：行业级；预期 X 为 8 亿元，实际 Y 为 {amt} 亿元，超预期；利好，未被提前定价；概率“很可能（61–90%）”，依据一：2019 年同类文件 3 个月内出台细则；依据二：主管部门年度工作要点列明时间表。
+3. 驱动：政策驱动为主。八维见下表。排除干扰因素：同期汇率波动幅度仅 0.3%，不足以解释本条变化。
+4. 框架：事件框架，叙事为经济后果。
+5. 舆情：协会正面，渠道观望，用户端无感。触发点：否。
+6. 后续：1–4 周看细则密度，置信度中。报道层。
+7. 行动：采购部门重算一季度成本台账。
+8. 其他群体：中小供应商受挤压，因资质门槛抬升；地方财政受益，因税基扩大。
+
+| 维度 | 驱动逻辑 |
+|---|---|
+| 社会 | 就业结构调整 |
+| 技术 | 设备更新周期 |
+| 经济 | 成本传导 |
+| 环境 | 能耗口径收紧 |
+| 政治 | 产业政策取向 |
+| 法律 | 合规义务 |
+| 伦理 | 数据使用边界 |
+| 人口统计 | 劳动力年龄结构 |
+
+论证一：以 201{ii} 年同类文件为参照，细则在 {ii} 个月内出台，覆盖 {amt} 省，涉及金额 {big} 亿元；本次口径为 {amt} 省、金额更高，节奏相近但约束更硬。
+
+论证二：渠道端库存周期 {ii} 周，若细则在二季度落地，采购价格将在三季度传导，测算影响毛利率 {ii} 个基点，误差区间正负 2 个基点。
+
+论证三：资金安排上，专项额度 {big} 亿元分 {ii} 批下达，首批占比 40%，其余挂钩执行进度；历史同类安排的首批到位率为 78%。
+
+论证四：可比案例共 {ii} 起，其中 {ii} 起在出台后一季度内出现价格调整，幅度中位数 3.5%，最高 6.1%，最低 1.2%；本次起点与中位数接近，尾部风险来自执行节奏。
+
+论证五：供应链侧，上游集中度 {ii}0%，替代方案需 {ii} 个月认证周期，短期缺乏议价空间；下游集中度 12%，议价能力弱，成本传导预计在一个季度内完成。
+
+{extra}
+"""
+    parts = ["# 日报 · 深度内参 测试\n", "**元信息**：deep 档 10 条\n"]
+    boards = ["宏观与政策", "国际与地缘", "资本市场与金融", "科技与前沿产业"]
+    for i in range(1, n_stories + 1):
+        if i <= 3:
+            parts.append(f"### 板块：{boards[0]}\n")
+        elif i == 4:
+            parts.append(f"### 板块：{boards[1]}\n")
+        elif i == 7:
+            parts.append(f"### 板块：{boards[2]}\n")
+        elif i == 9:
+            parts.append(f"### 板块：{boards[3]}\n")
+        body = story.format(i=i, ii=i, amt=6 + i, big=30 + i * 3, extra=story_extra)
+        pad = 0
+        while v.visible_chars(body) < 950:
+            pad += 1
+            body += (f"\n补充 {pad}：第 {i} 条的补充论证给出区间 {i}{pad} 个百分点，"
+                     f"对应金额 {i}{pad}0 万元，来源为当期披露与同业对比，误差不超过 5%。")
+        parts.append(body)
+    parts.append("""## 整体评估
+
+**共性信号**：十条指向同一政策节奏，强度：中。
+
+**弱信号**：细则密度不足。
+
+**强信号**：执行日期已锁定。
+
+**既定趋势**：成本上行。
+
+**条件化预测**：如果细则在 3 月前落地，走向为成本前置；如果没有落地，走向为延后。
+
+## 职业影响（产品经理）
+
+映射判断：直接出现？否。行业被影响？是。决策相关？是。
+
+传导链：细则落地 → 采购成本上行 → 选型表重算。强度：中。
+
+行动：本月内重算两版报价并核对台账。
+
+## 大盘总结
+
+**共性信号**：跨域共振集中在政策与资本两端，强度中。
+
+**跨域**：新闻 1、4、7 同源，政治与资本两端同时异动。
+
+**风险矩阵**：政策落地为上行，细则延迟为下行，各有可观察触发条件。
+
+**方法论**：先看执行日期，再看资金安排，最后看传导周期。
+
+""" + filler)
+    return "\n".join(parts)
+
+
+class DeepModeTest(unittest.TestCase):
+    def test_deep_passes(self):
+        text = build_deep()
+        errs = [i for i in v.validate(text, "daily", "deep") if i.level == "error"]
+        self.assertFalse(errs, [f"{i.rule}:{i.msg}" for i in errs][:3])
+
+    def test_deep_story_floor(self):
+        text = "# 日报 · 深度内参\n\n## 新闻 1 · 短条目\n\n```\n信源：某机构　官方　可信度：高\n```\n依据：文件可查。\n\n1. 事实：金额 5 亿元。\n"
+        errs = [i.rule for i in v.validate(text, "daily", "deep") if i.level == "error"]
+        self.assertIn("H1", errs)
+
+    def test_deep_steepled_row(self):
+        text = build_deep().replace("| 环境 | 能耗口径收紧 |", "")
+        errs = [i.rule for i in v.validate(text, "daily", "deep") if i.level == "error"]
+        self.assertIn("H6", errs)
+
+    def test_deep_expectation_gap(self):
+        text = build_deep().replace("预期 X 为 8 亿元，实际 Y 为", "较上年增长")
+        errs = [i.rule for i in v.validate(text, "daily", "deep") if i.level == "error"]
+        self.assertIn("H2", errs)
+
+    def test_deep_board_missing(self):
+        text = build_deep().replace("### 板块：科技与前沿产业", "")
+        errs = [i.rule for i in v.validate(text, "daily", "deep") if i.level == "error"]
+        self.assertIn("H2", errs)
+
+
 if __name__ == "__main__":
     unittest.main()
