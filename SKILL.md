@@ -34,11 +34,12 @@ python scripts/validate_report.py archive/daily/daily-YYYY-MM-DD.md --mode lite
 有 `[ERROR]` 就按提示改，改完重跑，直到输出“通过”。**没跑校验的报告不算完成。**
 
 4. **存档**：`archive/daily/YYYY-MM-DD.md`、`archive/weekly/weekly-YYYY-Www.md`、`archive/monthly/monthly-YYYY-MM.md`。
-5. **记账**：日报定稿后把概率写进台账，到期回填，月度看 Brier 是否优于基线：
+5. **记账**：日报定稿后把概率写进台账，到期回填，月度看 BSS 是否为正（优于冻结基线）：
 
 ```bash
 python scripts/log_predictions.py archive/daily/YYYY-MM-DD.md
-python scripts/score_brier.py
+python scripts/validate_ledger.py
+python scripts/score_forecasts.py
 ```
 
 ## 三、十五条硬规则
@@ -77,7 +78,7 @@ python scripts/score_brier.py
 | `references/00-数据采集与存档.md` | 抓取、去重、选条、存档命名 |
 | `references/10-日报.md` | 7 步、整体评估、职业影响 |
 | `references/12-深度内参.md` | deep 档：八步框架、板块分组、大盘总结 |
-| `references/14-预测台账.md` | 概率记账与 Brier 记分口径 |
+| `references/14-预测台账.md` | 台账字段、Brier/BSS 口径、红线 |
 | `references/20-周报.md` | 信号汇总、趋势深度、二阶后果、机会、下周指标 |
 | `references/30-月报.md` | 三表、四档情景、行业排行 |
 | `references/40-可视化.md` | 五张图的字段与配色 |
@@ -85,8 +86,11 @@ python scripts/score_brier.py
 | `references/95-文献依据.md` | 每个维度的依据与出处 |
 | `references/98-质检清单.md` | 机器查不了的语义复核，抽查用 |
 | `scripts/validate_report.py` | 硬规则校验（提交前必跑） |
-| `scripts/log_predictions.py` | 从报告抽取概率、回填结果 |
-| `scripts/score_brier.py` | Brier 分数、基线对比、区分度 |
+| `scripts/log_predictions.py` | 抽取概率写入 JSONL、回填结果 |
+| `scripts/freeze_baseline.py` | 冻结气候态基线 |
+| `scripts/score_forecasts.py` | Brier / BSS / 分解 / bootstrap CI |
+| `scripts/make_calibration.py` | 校准图 SVG |
+| `scripts/validate_ledger.py` | 台账字段与时间顺序校验 |
 | `scripts/probe_sources.py` | 更换网络或抓取异常时先体检信息源 |
 | `scripts/fetch_news.py` / `make_charts.py` | 抓取 / 出图 |
 

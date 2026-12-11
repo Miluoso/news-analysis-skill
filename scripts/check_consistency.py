@@ -145,17 +145,30 @@ def check_mode_docs(problems):
 
 def check_ledger(problems):
     """预测台账：脚本、规范、SKILL 引用三处齐全。"""
-    for rel in ("scripts/log_predictions.py", "scripts/score_brier.py", "references/14-预测台账.md"):
+    for rel in ("scripts/log_predictions.py", "scripts/freeze_baseline.py",
+                "scripts/score_forecasts.py", "scripts/make_calibration.py",
+                "scripts/validate_ledger.py", "references/14-预测台账.md"):
         if not os.path.exists(os.path.join(ROOT, rel)):
             problems.append(f"缺少台账组件：{rel}")
     skill = read("SKILL.md")
-    for token in ("log_predictions", "score_brier", "14-预测台账"):
+    for token in ("log_predictions", "score_forecasts", "freeze_baseline",
+                  "make_calibration", "validate_ledger", "14-预测台账"):
         if token not in skill:
             problems.append(f"SKILL.md 未引用 {token}")
     head = read("scripts/log_predictions.py")
-    for field in ("p_low", "p_mid", "outcome", "brier"):
+    for field in ("p_band", "resolve_by", "outcome", "baseline"):
         if field not in head:
             problems.append(f"台账字段缺失：{field}")
+    ledger = "archive/predictions/predictions.jsonl"
+    if os.path.exists(os.path.join(ROOT, ledger)):
+        import json as _json
+        try:
+            with open(os.path.join(ROOT, ledger), encoding="utf-8") as fh:
+                for line in fh:
+                    if line.strip():
+                        _json.loads(line)
+        except Exception as e:  # noqa: BLE001
+            problems.append(f"{ledger} 无法解析：{type(e).__name__}")
 
 
 def check_zip(problems):

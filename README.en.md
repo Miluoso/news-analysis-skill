@@ -83,15 +83,18 @@ Working instances: `hub.slarker.me`, `rsshub.ktachibana.party`, `rsshub.liumingy
 
 ## Prediction ledger
 
-Every probability in a report becomes a record that can be resolved later, and the Brier score answers whether the calls beat not calling at all.
+Every probability is appended to a JSONL ledger, resolved when due, and scored against a frozen baseline with the Brier score and BSS.
 
 ```bash
 python scripts/log_predictions.py archive/daily/2026-12-10.md
-python scripts/log_predictions.py --resolve 9d04e4ae --outcome 1
-python scripts/score_brier.py
+python scripts/freeze_baseline.py
+python scripts/log_predictions.py --resolve P-2026-12-10-001 --outcome 1 --src "URL"
+python scripts/score_forecasts.py
+python scripts/make_calibration.py
+python scripts/validate_ledger.py
 ```
 
-The ledger lives in `archive/predictions/ledger.csv` with interval bounds, midpoint, horizon, status, outcome and the Brier component. Scoring reports the Brier score, the base-rate baseline, hit rate, discrimination and per-bin reliability. Definitions are in [references/14-预测台账.md](references/14-预测台账.md).
+Records carry the point probability, the original band, evidence type, horizon, a frozen resolution deadline, the outcome and its source. Scoring reports BS, BSS against the frozen baseline, the uncertainty/reliability/resolution decomposition and a bootstrap 95% interval, grouped by horizon and evidence type. Below 100 resolutions the output is labelled a method demonstration. See [references/14-预测台账.md](references/14-预测台账.md).
 
 ## Validation scope
 

@@ -23,7 +23,13 @@ jobs:
       - name: 打包 skill
         run: python scripts/package_skill.py
 
-      - name: 交叉一致性（规则 ↔ 校验器 ↔ 测试 ↔ 文档 ↔ 样例 ↔ 安装包）
+      - name: 台账校验
+        run: python scripts/validate_ledger.py
+
+      - name: 记分冒烟（无已回填时只输出计数）
+        run: python scripts/score_forecasts.py || true
+
+      - name: 交叉一致性（规则 ↔ 校验器 ↔ 测试 ↔ 文档 ↔ 样例 ↔ 安装包 ↔ 台账）
         run: python scripts/check_consistency.py
 
       - name: 图表可生成性检查

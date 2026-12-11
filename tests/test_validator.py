@@ -431,37 +431,73 @@ class DeepModeTest(unittest.TestCase):
 
 
 class LedgerTest(unittest.TestCase):
-    def test_parse_claims(self):
+    """台账：概率映射、时间冻结、记分公式、字段校验。"""
+
+    def setUp(self):
         sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
         import log_predictions as lp
-        with open(os.path.join(os.path.dirname(__file__), "..", "examples", "daily-2026-12-10.md"),
-                  encoding="utf-8") as fh:
-            text = fh.read()
-        import tempfile
-        with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as fh:
-            fh.write(text)
-            path = fh.name
-        try:
-            claims = lp.parse_claims(path)
-        finally:
-            os.unlink(path)
+        import score_forecasts as sf
+        import validate_ledger as vl
+        self.lp, self.sf, self.vl = lp, sf, vl
+
+    def test_band_to_point(self):
+        self.assertEqual(self.lp.point_from_band(0, 10), 0.05)
+        self.assertEqual(self.lp.point_from_band(41, 60), 0.505)
+        self.assertEqual(self.lp.point_from_band(61, 90), 0.755)
+        self.assertEqual(self.lp.point_from_band(35, 45), 0.4)
+
+    def test_horizon_and_deadline(self):
+        self.assertEqual(self.lp.horizon_tag("1–4 周"), "1m")
+        self.assertEqual(self.lp.horizon_tag("半年以上"), "12m+")
+        from datetime import datetime, timezone
+        base = datetime(2026, 12, 10, tzinfo=timezone.utc)
+        self.assertEqual(self.lp.resolve_deadline(base, "1w").date().isoformat(), "2026-12-17")
+        self.assertEqual(self.lp.resolve_deadline(base, "3m").date().isoformat(), "2027-03-13")
+
+    def test_parse_claims_from_example(self):
+        path = os.path.join(os.path.dirname(__file__), "..", "examples", "daily-2026-12-10.md")
+        claims = self.lp.parse_claims(path)
         self.assertTrue(claims)
         for c in claims:
-            self.assertGreaterEqual(c["p_low"], 0)
-            self.assertLessEqual(c["p_high"], 100)
-            self.assertLessEqual(c["p_low"], c["p_high"])
+            self.assertTrue(0 <= c["p"] <= 1)
+            self.assertIn("–", c["p_band"])
 
-    def test_brier_math(self):
-        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
-        import score_brier as sb
+    def test_brier_and_bss(self):
         rows = [
-            {"status": "resolved", "outcome": "1", "p_mid": "0.75"},
-            {"status": "resolved", "outcome": "0", "p_mid": "0.50"},
-            {"status": "pending", "outcome": "", "p_mid": "0.60"},
+            {"p": 0.755, "outcome": 1, "baseline": 0.5, "horizon": "1m", "basis": "先例"},
+            {"p": 0.505, "outcome": 0, "baseline": 0.5, "horizon": "1m", "basis": "先例"},
+            {"p": 0.505, "outcome": None, "baseline": 0.5, "horizon": "1m", "basis": "先例"},
         ]
-        r = sb.score(rows)
+        r = self.sf.report(rows, boot=200)
         self.assertEqual(r["resolved"], 2)
-        self.assertAlmostEqual(r["brier"], round((0.25 ** 2 + 0.5 ** 2) / 2, 4))
+        self.assertAlmostEqual(r["bs"], round(((0.755 - 1) ** 2 + 0.505 ** 2) / 2, 4))
+        self.assertAlmostEqual(r["bs_baseline"], 0.25)
+        self.assertGreater(r["bss"], 0)
+        self.assertEqual(r["stage"], "方法演示")
+
+    def test_ledger_rules(self):
+        import json as _json
+        import tempfile
+        good = {"id": "P-1", "made_at": "2026-12-01T00:00:00+00:00", "text": "t",
+                "event_def": "e", "p": 0.505, "p_band": "41–60%", "basis": "先例",
+                "horizon": "1m", "resolve_by": "2027-01-01T00:00:00+00:00", "outcome": None,
+                "resolved_at": None, "outcome_src": None, "source_refs": ["x#1"], "baseline": 0.5,
+                "notes": ""}
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "l.jsonl")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(_json.dumps(good, ensure_ascii=False) + "\n")
+            self.assertEqual(self.vl.validate(path), [])
+            bad = dict(good, resolved_at="2026-12-05T00:00:00+00:00")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(_json.dumps(bad, ensure_ascii=False) + "\n")
+            issues = self.vl.validate(path)
+            self.assertTrue(any(i.startswith("L3") for i in issues))
+            early = dict(good, outcome=1, resolved_at="2026-12-05T00:00:00+00:00", outcome_src="u")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(_json.dumps(early, ensure_ascii=False) + "\n")
+            issues = self.vl.validate(path)
+            self.assertTrue(any(i.startswith("L4") for i in issues))
 
 
 if __name__ == "__main__":

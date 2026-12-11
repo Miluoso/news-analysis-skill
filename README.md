@@ -95,15 +95,18 @@ python scripts/probe_sources.py --config config/sources.yaml
 
 ## 预测台账
 
-报告里的概率会被抽成可回填的记录，事后用 Brier 分数检验判断是否优于不做判断。
+报告里的概率被抽成 append-only 的 JSONL 记录，事后回填，用 Brier 与 BSS 检验判断是否优于冻结基线。
 
 ```bash
 python scripts/log_predictions.py archive/daily/2026-12-10.md     # 记账
-python scripts/log_predictions.py --resolve 9d04e4ae --outcome 1   # 回填
-python scripts/score_brier.py                                     # 记分
+python scripts/freeze_baseline.py                                # 冻结基线
+python scripts/log_predictions.py --resolve P-2026-12-10-001 --outcome 1 --src "URL"
+python scripts/score_forecasts.py                                # BS / BSS / 分解 / CI
+python scripts/make_calibration.py                               # 校准图
+python scripts/validate_ledger.py                                # 台账体检
 ```
 
-台账在 `archive/predictions/ledger.csv`，字段含区间上下界、中点、期限、状态、结果与 Brier 分量；记分输出 Brier、基准率基线、命中率、区分度与分箱可靠度。口径见 [references/14-预测台账.md](references/14-预测台账.md)。
+台账 `archive/predictions/predictions.jsonl` 字段含点概率、原始区间、依据类型、视野、冻结的判定截止日、结果与判定来源；记分输出 Brier、基线对比、三项分解、bootstrap 95% 区间，按视野与依据分组。回填不足 100 条只报“方法演示”。口径与红线见 [references/14-预测台账.md](references/14-预测台账.md)。
 
 ## 一致性检查
 

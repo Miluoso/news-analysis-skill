@@ -18,7 +18,8 @@ archive/monthly/*
 !archive/monthly/monthly-2026-12.md
 archive/predictions/*
 !archive/predictions/.gitkeep
-!archive/predictions/ledger.csv
+!archive/predictions/predictions.jsonl
+!archive/predictions/baselines.json
 
 # 本地配置（含个人订阅源）
 config/sources.yaml
