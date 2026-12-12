@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-12",
+  "generated_at": "2026-12-12T09:48:59.750687+00:00",
+  "count": 5,
+  "items": [
+    {
+      "no": 1,
+      "title": "英伟达丑闻搅动国际局势，欧洲重新调整与中美关系",
+      "link": "https://cn.nytimes.com/business/20261211/nvidia-europe-asml-us/?utm_source=RSS",
+      "source": "纽约时报中文网",
+      "source_type": "media",
+      "domain": "international",
+      "published": "2026-12-11T04:33:02+00:00",
+      "summary": "随着英伟达间谍丑闻加剧各方的猜疑，欧洲正在重新调整与北京和华盛顿的关系。 Stephanie Lecocq/Reuters 多年来，欧洲一直夹在美中争夺经济与技术霸权的激烈竞争中间。 现在，随着英伟达间谍丑闻加剧了各方的猜疑，欧洲正在重新调整与北京和华盛顿的关系。 欧洲的命运与两个超级大国密不可分，这使得欧洲不得不在自身经济利益与国家安全利益的冲突中寻求平衡。 例如，上周，就在英伟达丑闻在美国国会引发轩然大波之际，欧洲领导人抵制了华盛顿限制欧洲关键技术对华出口的努力。而本周，欧盟又推出了一揽子旨在制约中国的措施。 “这确实是一个意义重大的时刻，”欧盟安全研究所项目主任丽贝卡·阿尔切萨蒂说。“英伟达事件改变了游戏规则，”她补充道。 最近几周，越来越多的证据表明，尽管美国出台了监管规定，英伟达部分最先进的芯片——美国技术皇冠上的明珠——最终还是流入了中国。 与此同时，美国议员正着手限制多种半导体产品出口中国。荷兰科技巨头阿斯麦是主要目标之一。该公司生产的独一无二的光刻机——欧洲技术皇冠上的明珠——对先进芯片的制造至关重要。 阿尔切萨蒂说，英伟达事件以及不断曝光的有关监管不力和国家安全问题的信息“向欧洲人传递了一个信号，即美国并未有效控制这些先进芯片流向中国”。 欧洲抵制华盛顿的施压行动 2019年特朗普第一任期时，荷兰政府迫于压力，停止阿斯麦向中国出售其最先进的芯片制造设备。 但如今，",
+      "paid_wall": true,
+      "cross_confirmed": []
+    },
+    {
+      "no": 2,
+      "title": "国家医保局：医疗机构医疗服务收入占比持续提升",
+      "link": "https://www.cls.cn/detail/2560496",
+      "source": "财联社电报",
+      "source_type": "wire",
+      "domain": "finance",
+      "published": "2026-12-12T08:45:48+00:00",
+      "summary": "【国家医保局：医疗机构医疗服务收入占比持续提升】财联社12月12日电，记者从今天（12日）召开的2026年全国医疗保障工作会议上获悉，近年来，我国持续优化调整医疗服务价格，全国医疗服务价格持续合理增长，医疗机构医疗服务收入占比持续提升。手术、护理、康复、中医、儿科、老年科等技术劳务为主的项目价格涨幅明显，检查检验项目价格有所下调，医疗服务收入占比提升至33.5%。全国医疗服务价格调整呈现稳中有进的整体趋势，在确保群众负担总体稳定、医保基金可承受的前提下，有力支持了公立医疗机构健康可持续发展。 (央视新闻)",
+      "paid_wall": false,
+      "cross_confirmed": [
+        {
+          "source": "界面新闻",
+          "title": "国家医保局：医疗机构医疗服务收入占比持续提升",
+          "link": "https://www.jiemian.com/article/15440588.html"
+        }
+      ]
+    },
+    {
+      "no": 3,
+      "title": "SpaceX is building a 64-foot wall around its data center. Will it stop complaints?",
+      "link": "https://techcrunch.com/2026/12/11/spacex-is-building-a-64-foot-wall-around-its-data-centers-will-it-stop-complaints/",
+      "source": "TechCrunch",
+      "source_type": "media",
+      "domain": "tech",
+      "published": "2026-12-11T20:57:05+00:00",
+      "summary": "SpaceX's Colossus data centers have been the target of lawsuits claiming they're noise nuisances. Maybe a wall will fix things?",
+      "paid_wall": false,
+      "cross_confirmed": []
+    },
+    {
+      "no": 4,
+      "title": "江西省委原常委、宣传部原部长卢小青接受审查调查",
+      "link": "https://www.chinanews.com.cn/gn/2026/12-12/10747472.shtml",
+      "source": "中国新闻网",
+      "source_type": "wire",
+      "domain": "domestic",
+      "published": "2026-12-12T17:18:40+08:00",
+      "summary": "中新网12月12日电 据中央纪委国家监委网站消息，江西省委原常委、宣传部原部长卢小青涉嫌严重违纪违法，目前正接受中央纪委国家监委纪律审查和监察调查。",
+      "paid_wall": false,
+      "cross_confirmed": [
+        {
+          "source": "财联社电报",
+          "title": "江西省委原常委、宣传部原部长卢小青被查",
+          "link": "https://www.cls.cn/detail/2560499"
+        }
+      ]
+    },
+    {
+      "no": 5,
+      "title": "安徽发布暴雪蓝色预警",
+      "link": "https://www.cls.cn/detail/2560497",
+      "source": "财联社电报",
+      "source_type": "wire",
+      "domain": "general",
+      "published": "2026-12-12T08:50:54+00:00",
+      "summary": "【安徽发布暴雪蓝色预警】财联社12月12日电，安徽省气象台12月12日17时00分发布暴雪蓝色预警。预计今天晚上到明天白天，阜阳、亳州、淮北市、宿州和蚌埠北部等地降雪量将超过5毫米，局部超过10毫米。省气象局和省应急管理厅提醒注意防范！",
+      "paid_wall": false,
+      "cross_confirmed": [
+        {
+          "source": "界面新闻",
+          "title": "安徽发布暴雪蓝色预警",
+          "link": "https://www.jiemian.com/article/15440596.html"
+        }
+      ]
+    }
+  ],
+  "selection_notes": [],
+  "stats": {
+    "fetched": 751,
+    "dropped_stale_or_blacklisted": 435,
+    "after_dedupe": 290,
+    "selected": 5
+  },
+  "source_errors": [
+    {
+      "source": "tmtpost",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "source": "verge",
+      "error": "URLError: <urlopen error timed out>"
+    }
+  ]
+}

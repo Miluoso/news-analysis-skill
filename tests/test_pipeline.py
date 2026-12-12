@@ -77,12 +77,12 @@ class DedupeTest(unittest.TestCase):
 class SelectTest(unittest.TestCase):
     def build(self):
         rows = [
-            ("国际事件一", "international", 0.9),
-            ("国际事件二", "international", 0.9),
-            ("财经事件一", "finance", 0.9),
-            ("科技事件一", "tech", 0.9),
-            ("国内事件一", "domestic", 0.9),
-            ("科技事件二", "tech", 0.5),
+            ("外交部回应边境停火磋商", "international", 0.9),
+            ("欧盟峰会通过条约修正案", "international", 0.9),
+            ("央行下调利率 25 个基点", "finance", 0.9),
+            ("芯片厂商发布新款 AI 模型", "tech", 0.9),
+            ("国务院部署督查试点", "domestic", 0.9),
+            ("云计算厂商开源新框架", "tech", 0.5),
         ]
         return [{"title": t, "link": t, "summary": "", "published": NOW - timedelta(hours=1),
                  "weight": w, "domain": d, "source_name": t, "source_type": "media",

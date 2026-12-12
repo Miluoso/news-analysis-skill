@@ -53,7 +53,7 @@ cp config/sources.example.yaml config/sources.yaml
 python scripts/probe_sources.py --config config/sources.yaml
 ```
 
-2026-12-10 体检：16/16 可用，四域齐全。
+2026-12-12 体检：16/16 可用（源健康度，不等于当日有合格条目）。
 
 | 领域 | 源 |
 |---|---|
@@ -84,10 +84,30 @@ python scripts/probe_sources.py --config config/sources.yaml
 
 | 环节 | 文件 | 数据 |
 |---|---|---|
-| 抓取 | `archive/daily/2026-12-10.json` | 各源合计 350 条 → 去重 50 → 选 5 |
-| 日报 | [archive/daily/2026-12-10.md](archive/daily/2026-12-10.md) | 1599 字，3 条成稿，空缺领域按规则说明，校验通过 |
-| 周报 | [archive/weekly/weekly-2026-W50.md](archive/weekly/weekly-2026-W50.md) | 994 字，覆盖 1/7 天，置信度降级，校验通过 |
-| 月报 | [archive/monthly/monthly-2026-12.md](archive/monthly/monthly-2026-12.md) | 798 字，首期，覆盖 1/4 周，校验通过 |
+| 抓取 | `archive/daily/2026-12-12.json` | 780 条 → 过滤 324 → 去重 295 → 选 5；领域国际 1、财经 1、科技 1、国内 1、补位 1 |
+| 原始候选 | `archive/daily/2026-12-12.raw.json` | 去重后 295 条全文条目、分源分域计数，可逐条核对 |
+| 日报 | [archive/daily/2026-12-12.md](archive/daily/2026-12-12.md) | 1845 字，full 模式 5 条，四域齐全，校验 error 0 / warn 0 |
+| 周报 | [archive/weekly/weekly-2026-W50.md](archive/weekly/weekly-2026-W50.md) | 1029 字，覆盖 1/7 天，置信度降级，校验通过 |
+| 月报 | [archive/monthly/monthly-2026-12.md](archive/monthly/monthly-2026-12.md) | 953 字，首期，覆盖 1/4 周，校验通过 |
+
+## 方法与创新
+
+四层结构各自解决一个问题，且都能被脚本核验。
+
+| 层 | 做法 | 可核验的产物 |
+|---|---|---|
+| 采集 | 16 源、镜像回退、URL 日期过滤、相似去重、相关性打分 | 当日 JSON + `.raw.json`（去重后全量条目） |
+| 分析 | 三层递进（日报数据层 → 周报趋势层 → 月报决策层），7 步或 8 步固定结构 | 报告文本 + 校验器 exit code |
+| 约束 | 15 条硬规则全部脚本化，规则改则脚本改 | `validate_report.py`、49 项测试 |
+| 证伪 | 概率入台账、到期回填、Brier/BSS 对三种基线记分 | `predictions.jsonl`、`score_forecasts.py` |
+
+创新点在三点：
+
+1. **把分析文档当工程产物**：结构、字数、依据、可追溯性、领域覆盖都可执行校验，不靠自觉。
+2. **让判断可证伪**：每条概率带区间、期限与冻结的判定截止日，避免事后改口；记分同时给三种基线，避免只挑有利参照。
+3. **证据链可回溯**：抓取保留去重后全量条目，报告只引用入选条目，选条过程可逐条复核。
+
+方法上采用：STEEPLED 八维扫描、ACH 竞争性假设、时间层次分层（更新/报道/背景化/投射）、信号成熟度三档、四档情景含黑天鹅、Brier 分解（可靠性/分辨力/不确定性）与 bootstrap 区间。依据见 [references/95-文献依据.md](references/95-文献依据.md)。
 
 ## 校验范围
 

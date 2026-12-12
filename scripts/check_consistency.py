@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.join(ROOT, "tests"))
 import validate_report as v  # noqa: E402
 
 REAL_RUNS = [
-    ("archive/daily/2026-12-10.md", "lite"),
+    ("archive/daily/2026-12-12.md", "full"),
     ("archive/weekly/weekly-2026-W50.md", "lite"),
     ("archive/monthly/monthly-2026-12.md", "lite"),
 ]
@@ -171,6 +171,28 @@ def check_ledger(problems):
             problems.append(f"{ledger} 无法解析：{type(e).__name__}")
 
 
+def check_evidence_chain(problems):
+    """运行记录的证据链：入选 JSON 之外，去重后条目要能核对。"""
+    real = os.path.join(ROOT, "archive/daily/2026-12-12.json")
+    raw = os.path.join(ROOT, "archive/daily/2026-12-12.raw.json")
+    if os.path.exists(real):
+        if not os.path.exists(raw):
+            problems.append("缺少可核对产物：archive/daily/2026-12-12.raw.json")
+        else:
+            import json as _json
+            with open(raw, encoding="utf-8") as fh:
+                data = _json.load(fh)
+            with open(real, encoding="utf-8") as fh:
+                sel = _json.load(fh)
+            if data.get("stats", {}).get("after_dedupe") != len(data.get("items", [])):
+                problems.append("raw.json 条目数与 stats.after_dedupe 不一致")
+            picked = sel.get("stats", {}).get("selected")
+            if picked and len(sel.get("items", [])) != picked:
+                problems.append("当日 JSON 条目数与 stats.selected 不一致")
+    if not os.path.exists(os.path.join(ROOT, "references/42-图表选型.md")):
+        problems.append("缺少图表选型文档：references/42-图表选型.md")
+
+
 def check_zip(problems):
     path = os.path.join(ROOT, ZIP)
     if not os.path.exists(path):
@@ -199,6 +221,7 @@ def main():
     check_review_checklist(problems)
     check_mode_docs(problems)
     check_ledger(problems)
+    check_evidence_chain(problems)
     check_zip(problems)
     check_doc_scripts(problems)
 

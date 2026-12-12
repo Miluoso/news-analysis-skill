@@ -295,6 +295,70 @@ class RuleMutationTest(unittest.TestCase):
         self.assertTrue(has(bad, "weekly", "H15"))
 
 
+class FetchRulesTest(unittest.TestCase):
+    """抓取层规则的单元测试：同一事件合并、领域关键词闸门、摘要长度门槛。"""
+
+    def setUp(self):
+        import importlib, sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+        self.f = importlib.reload(importlib.import_module("fetch_news"))
+
+    def test_same_event_cross_language(self):
+        from datetime import datetime, timezone
+        t = datetime(2026, 12, 12, 2, tzinfo=timezone.utc)
+        a = {"title": "Massive blast at Serbian explosives factory",
+             "summary": "more than 600 people received treatment", "published": t}
+        b = {"title": "塞尔维亚首都郊区爆炸致约700人受伤",
+             "summary": "发生爆炸，已造成约700人受伤", "published": t}
+        self.assertTrue(self.f.same_event(a, b))
+
+    def test_same_event_rejects_different_topic(self):
+        from datetime import datetime, timezone
+        t = datetime(2026, 12, 12, 2, tzinfo=timezone.utc)
+        a = {"title": "央行下调利率", "summary": "降息 25 个基点", "published": t}
+        b = {"title": "地震致 700 人受伤", "summary": "地震伤亡统计", "published": t}
+        self.assertFalse(self.f.same_event(a, b))
+
+    def test_domain_gate(self):
+        ok = {"domain": "finance", "title": "央行下调利率", "summary": "降息 25 个基点"}
+        bad = {"domain": "finance", "title": "安徽发布暴雪蓝色预警", "summary": "气象台发布预警"}
+        self.assertTrue(self.f.domain_matches(ok))
+        self.assertFalse(self.f.domain_matches(bad))
+
+
+class DomainCoverageTest(unittest.TestCase):
+    def _report(self, gap_line):
+        return ("# 日报 · x\n\n" + gap_line + "\n\n## 新闻 1 · a\n\n```\n信源：x　官方　可信度：高\n```\n"
+                "依据：文件可查。\n\n1. 事实：a。\n2. 观点：b。\n3. 驱动：c。\n4. 框架：d。\n"
+                "5. 舆情：e。\n6. 后续：f。\n7. 行动：g。\n")
+
+    def test_domain_gap_requires_statement(self):
+        import tempfile, json as _json
+        with tempfile.TemporaryDirectory() as d:
+            md = os.path.join(d, "2026-12-10.md")
+            js = os.path.join(d, "2026-12-10.json")
+            with open(md, "w", encoding="utf-8") as fh:
+                fh.write(self._report("**空缺说明**：无。"))
+            with open(js, "w", encoding="utf-8") as fh:
+                _json.dump({"items": [{"domain": "tech"}]}, fh)
+            errs = [i.rule for i in v.validate(open(md, encoding="utf-8").read(), "daily", "lite",
+                                               report_path=md) if i.level == "error"]
+            self.assertIn("H2", errs)
+
+    def test_domain_gap_declared_passes(self):
+        import tempfile, json as _json
+        with tempfile.TemporaryDirectory() as d:
+            md = os.path.join(d, "2026-12-10.md")
+            js = os.path.join(d, "2026-12-10.json")
+            with open(md, "w", encoding="utf-8") as fh:
+                fh.write(self._report("**空缺说明**：国际、财经、国内三域空缺（由科技补位）。"))
+            with open(js, "w", encoding="utf-8") as fh:
+                _json.dump({"items": [{"domain": "tech"}]}, fh)
+            cov = [i for i in v.validate(open(md, encoding="utf-8").read(), "daily", "lite",
+                                         report_path=md) if i.rule == "H2" and "空缺" in i.msg]
+            self.assertEqual(cov, [])
+
+
 class MetaTest(unittest.TestCase):
     def test_every_rule_is_emitted_by_code(self):
         with open(os.path.join(os.path.dirname(__file__), "..", "scripts", "validate_report.py"),

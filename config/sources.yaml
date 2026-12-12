@@ -1,0 +1,223 @@
+# 信息源配置
+#
+# 字段：id 标识 / name 展示名 / type 类型 / lang 语种 / domain 领域
+#       url 主地址 / fallbacks 备用地址（按序尝试）/ paid 付费墙 / weight 权重
+#
+# 镜像实例（RSSHub 公共节点，2026-12-10 实测可用）：
+#   hub.slarker.me · rsshub.ktachibana.party · rsshub.liumingye.cn
+
+defaults:
+  timeout: 12
+  interval: 1.0
+  user_agent: "news-analysis-skill/0.3 (+https://github.com/Miluoso/news-analysis-skill)"
+
+sources:
+  # ---------- 国际 ----------
+  - id: bbc
+    name: BBC News
+    type: media
+    lang: en
+    domain: international
+    url: https://hub.slarker.me/bbc/world
+    fallbacks:
+      - https://rsshub.ktachibana.party/bbc/world
+      - https://rsshub.liumingye.cn/bbc/world
+    paid: false
+    weight: 0.9
+
+  - id: reuters
+    name: Reuters
+    type: wire
+    lang: en
+    domain: international
+    url: https://hub.slarker.me/reuters/world
+    fallbacks:
+      - https://rsshub.ktachibana.party/reuters/world
+      - https://rsshub.liumingye.cn/reuters/world
+    paid: false
+    weight: 0.95
+
+  - id: nyt-cn
+    name: 纽约时报中文网
+    type: media
+    lang: zh
+    domain: international
+    url: https://hub.slarker.me/nytimes/world
+    fallbacks:
+      - https://rsshub.ktachibana.party/nytimes/world
+      - https://rsshub.liumingye.cn/nytimes/world
+    paid: true
+    weight: 0.85
+
+  - id: france24
+    name: France 24
+    type: media
+    lang: en
+    domain: international
+    url: https://www.france24.com/en/rss
+    paid: false
+    weight: 0.85
+
+  - id: cgtn
+    name: CGTN
+    type: media
+    lang: en
+    domain: international
+    url: https://www.cgtn.com/subscribe/rss/section/world.xml
+    paid: false
+    weight: 0.6
+
+  - id: globaltimes
+    name: Global Times
+    type: media
+    lang: en
+    domain: international
+    url: https://www.globaltimes.cn/rss/outbrain.xml
+    paid: false
+    weight: 0.55
+
+  # ---------- 财经 ----------
+  - id: caixin
+    name: 财新网
+    type: media
+    lang: zh
+    domain: finance
+    url: https://hub.slarker.me/caixin/latest
+    fallbacks:
+      - https://rsshub.ktachibana.party/caixin/latest
+      - https://rsshub.liumingye.cn/caixin/latest
+    paid: true
+    weight: 0.9
+
+  - id: cls
+    name: 财联社电报
+    type: wire
+    lang: zh
+    domain: finance
+    url: https://hub.slarker.me/cls/telegraph
+    fallbacks:
+      - https://rsshub.ktachibana.party/cls/telegraph
+      - https://rsshub.liumingye.cn/cls/telegraph
+    paid: false
+    weight: 0.85
+
+  - id: wallstreetcn
+    name: 华尔街见闻
+    type: media
+    lang: zh
+    domain: finance
+    url: https://dedicated.wallstreetcn.com/rss.xml
+    paid: false
+    weight: 0.8
+
+  - id: eastmoney
+    name: 东方财富
+    type: media
+    lang: zh
+    domain: finance
+    url: http://rss.eastmoney.com/rss_partener.xml
+    paid: false
+    weight: 0.75
+
+  # ---------- 科技 ----------
+  - id: techcrunch
+    name: TechCrunch
+    type: media
+    lang: en
+    domain: tech
+    url: https://techcrunch.com/feed/
+    paid: false
+    weight: 0.8
+
+  - id: tmtpost
+    name: 钛媒体
+    type: media
+    lang: zh
+    domain: tech
+    url: https://www.tmtpost.com/rss.xml
+    paid: false
+    weight: 0.75
+
+  - id: verge
+    name: The Verge
+    type: media
+    lang: en
+    domain: tech
+    url: https://www.theverge.com/rss/index.xml
+    paid: false
+    weight: 0.75
+
+  # ---------- 国内 ----------
+  - id: chinanews
+    name: 中国新闻网
+    type: wire
+    lang: zh
+    domain: domestic
+    url: https://www.chinanews.com.cn/rss/scroll-news.xml
+    paid: false
+    weight: 0.9
+
+  - id: xinhua-politics
+    name: 新华社时政
+    type: wire
+    lang: zh
+    domain: domestic
+    url: http://www.news.cn/politics/news_politics.xml
+    paid: false
+    weight: 0.95
+
+  - id: jiemian
+    name: 界面新闻
+    type: media
+    lang: zh
+    domain: domestic
+    url: https://a.jiemian.com/index.php?m=article&a=rss
+    paid: false
+    weight: 0.8
+
+selection:
+  min_summary_chars: 60
+  per_report: 5
+  domains_required: [international, finance, tech, domestic]
+  dedupe_similarity: 0.75
+  max_age_hours: 36
+  focus_keywords:
+    - 政策
+    - 监管
+    - 关税
+    - 出口
+    - 芯片
+    - 半导体
+    - 算力
+    - 能源
+    - 储能
+    - 电池
+    - 利率
+    - 央行
+    - 财报
+    - 营收
+    - 分红
+    - 融资
+    - 收购
+    - 裁员
+    - 供应链
+    - 通胀
+    - 油价
+    - 人民币
+    - data center
+    - chip
+    - export
+    - tariff
+    - layoff
+    - funding
+    - earnings
+    - regulator
+  keyword_blacklist:
+    - 影评
+    - 剧集
+    - 体育
+    - 球员
+    - 星座
+    - 揭榜
+    - 榜单
+    - 颁奖

@@ -59,6 +59,9 @@ STEPS = [
 
 STEEPLED = ["社会", "技术", "经济", "环境", "政治", "法律", "伦理", "人口统计"]
 
+# 日报四域与中文标签：JSON 里没有的域，报告必须写明空缺
+DOMAINS = [("international", "国际"), ("finance", "财经"), ("tech", "科技"), ("domestic", "国内")]
+
 ACTION_WORDS = ("暂缓", "锁定", "切换", "储备", "核验", "重算", "退出", "签", "压减", "计提",
                 "重排", "测算", "核对", "冻结", "减仓", "询价", "报备", "替换", "验证", "复核",
                 "核算", "比对", "准备", "观察", "停止", "启动")
@@ -163,7 +166,8 @@ def check_common(text, issues):
                                     "每张图下面写一句这张图让你做什么"))
     # 反空转（H11）：整句重复、空话堆叠（跳过表格行与信源/元信息这类模板行）
     prose = "\n".join(l for l in lines_of(text)
-                      if not l.strip().startswith(("|", "信源", "**元信息", "```")))
+                      if not l.strip().startswith(("|", "信源", "**元信息", "```"))
+                      and not re.match(r"^\s*\d+[.、]\s*(事实|观点|驱动|框架|舆情|后续|行动)[：:]", l))
     sents = [x.strip() for x in re.split(r"[。！？\n]", prose) if len(x.strip()) >= 18]
     dups = {x for x in sents if sents.count(x) > 1}
     if dups:
@@ -189,6 +193,47 @@ def check_length(text, kind, mode, issues):
 
 
 # ---------------------------------------------------------------- 日报
+
+def load_source_domains(report_path):
+    """读同名 .json，取当日入选条目的领域分布；没有就返回 None。"""
+    if not report_path:
+        return None
+    base = os.path.splitext(report_path)[0]
+    for cand in (base + ".json", base + ".raw.json"):
+        if os.path.exists(cand):
+            try:
+                with open(cand, encoding="utf-8-sig") as fh:
+                    data = json.load(fh)
+            except (OSError, ValueError):
+                continue
+            items = data.get("items") or []
+            got = {i.get("domain") for i in items if i.get("domain")}
+            if got:
+                return got
+    return None
+
+
+def check_domain_coverage(text, mode, issues, report_path=None, source_json=None):
+    """H2：规则写“每域至少 1 条”，就必须可校验——缺域要么有条目，要么有显式空缺说明。"""
+    domains = None
+    if source_json and os.path.exists(source_json):
+        try:
+            with open(source_json, encoding="utf-8-sig") as fh:
+                domains = {i.get("domain") for i in (json.load(fh).get("items") or [])}
+        except (OSError, ValueError):
+            domains = None
+    if domains is None:
+        domains = load_source_domains(report_path)
+    if not domains:
+        return
+    for key, label in DOMAINS:
+        if key in domains:
+            continue
+        gap = re.search(rf"空缺[^\n]{{0,40}}{label}|{label}[^\n]{{0,20}}空缺", text)
+        if not gap:
+            issues.append(Issue("H2", "error", f"{label}域当日无条目，但报告未写空缺说明",
+                                hint="写明该域空缺及由哪个域补位"))
+
 
 def check_daily(text, mode, issues):
     lines = lines_of(text)
@@ -439,10 +484,12 @@ def check_monthly(text, mode, issues):
 
 # ---------------------------------------------------------------- 主流程
 
-def validate(text, kind, mode):
+def validate(text, kind, mode, report_path=None, source_json=None):
     issues = []
     check_common(text, issues)
     check_length(text, kind, mode, issues)
+    if kind == "daily":
+        check_domain_coverage(text, mode, issues, report_path, source_json)
     {"daily": check_daily, "weekly": check_weekly, "monthly": check_monthly}[kind](text, mode, issues)
     return issues
 
@@ -453,6 +500,7 @@ def main():
     ap.add_argument("--kind", choices=["daily", "weekly", "monthly"])
     ap.add_argument("--mode", choices=["lite", "full", "deep"], default="lite")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--source-json", default=None, help="当日抓取 JSON，用于核验领域覆盖")
     args = ap.parse_args()
 
     payload, failed = {}, False
@@ -468,7 +516,7 @@ def main():
         if args.mode == "deep" and kind != "daily":
             print(f"{p}: 深度档仅用于日报，周报月报请用 lite/full", file=sys.stderr)
             return 2
-        issues = validate(text, kind, args.mode)
+        issues = validate(text, kind, args.mode, report_path=p, source_json=args.source_json)
         payload[p] = {"kind": kind, "mode": args.mode, "chars": visible_chars(text),
                       "issues": [i.as_dict() for i in issues]}
         if any(i.level == "error" for i in issues):

@@ -333,13 +333,40 @@ def collect(cfg, dry_run=False):
     return entries, errors
 
 
+def dump_raw(path, kept, stats, selection):
+    """把筛选与去重后的全部条目落盘，供人工核对选条过程。"""
+    raw = {
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "stats": stats,
+        "selection": selection,
+        "by_source": {},
+        "by_domain": {},
+        "items": [{k: ((v.isoformat() if hasattr(v, "isoformat") else v)
+                       if k != "summary" else (v or "")[:240])
+                   for k, v in e.items() if k not in ("weight", "cross_confirmed", "via")}
+                  for e in kept],
+    }
+    for e in kept:
+        raw["by_source"][e["source_name"]] = raw["by_source"].get(e["source_name"], 0) + 1
+        key = e.get("source_domain") or e["domain"]
+        raw["by_domain"][key] = raw["by_domain"].get(key, 0) + 1
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(raw, fh, ensure_ascii=False, indent=2)
+    return len(kept)
+
+
 def filter_entries(entries, sel):
     max_age = sel.get("max_age_hours", 36)
     blacklist = sel.get("keyword_blacklist", []) or []
+    min_summary = int(sel.get("min_summary_chars", 0) or 0)
     now = datetime.now(timezone.utc)
     kept, dropped = [], 0
     for e in entries:
         title = e["title"]
+        if min_summary and len((e.get("summary") or "").strip()) < min_summary:
+            dropped += 1
+            continue
         if any(k and k in title for k in blacklist):
             dropped += 1
             continue
@@ -362,6 +389,39 @@ def filter_entries(entries, sel):
     return kept, dropped
 
 
+EVENT_LEXICON = [
+    {"爆炸", "blast", "explosion", "explosions", "detonation"},
+    {"地震", "earthquake", "quake", "tremor"},
+    {"洪水", "flood", "flooding", "deluge"},
+    {"坠机", "crash", "plane crash", "air crash"},
+    {"罢工", "strike", "walkout"},
+    {"制裁", "sanction", "sanctions"},
+    {"降息", "rate cut", "cuts rates", "easing"},
+    {"加息", "rate hike", "hikes rates", "tightening"},
+    {"并购", "acquisition", "merger", "takeover"},
+    {"裁员", "layoff", "layoffs", "job cuts"},
+]
+
+
+def _numbers(text):
+    return [int(x) for x in re.findall(r"\d{3,}", text or "")]
+
+
+def same_event(a, b):
+    """同日 + 数量级相近 + 同义事件词，跨语种也能合并同一事件。"""
+    pa, pb = a.get("published"), b.get("published")
+    if pa and pb and abs((pa - pb).total_seconds()) > 86400:
+        return False
+    blob_a = (a.get("title", "") + " " + a.get("summary", "")).lower()
+    blob_b = (b.get("title", "") + " " + b.get("summary", "")).lower()
+    hits_event = any(any(w in blob_a for w in group) and any(w in blob_b for w in group)
+                     for group in EVENT_LEXICON)
+    if not hits_event:
+        return False
+    na, nb = _numbers(blob_a), _numbers(blob_b)
+    return any(abs(x - y) <= max(1, 0.2 * max(x, y)) for x in na for y in nb)
+
+
 def dedupe(entries, threshold=0.75):
     """同一事件多源报道合并：保留权重最高的一条，其余记为交叉确认。"""
     entries = sorted(entries, key=lambda e: (-e["weight"], -(len(e.get("summary") or ""))))
@@ -373,7 +433,7 @@ def dedupe(entries, threshold=0.75):
             if not nt or not kept["_nt"]:
                 continue
             ratio = difflib.SequenceMatcher(None, nt, kept["_nt"]).ratio()
-            if ratio >= threshold:
+            if ratio >= threshold or same_event(e, kept):
                 kept["cross_confirmed"].append({"source": e["source_name"], "title": e["title"], "link": e["link"]})
                 merged = True
                 break
@@ -384,6 +444,27 @@ def dedupe(entries, threshold=0.75):
     for e in out:
         e.pop("_nt", None)
     return out
+
+
+DOMAIN_KEYWORDS = {
+    "finance": ["股", "债", "汇", "利率", "央行", "通胀", "楼市", "财报", "IPO", "基金", "银行",
+                "保险", "大宗", "油价", "金价", "比特币", "经济", "GDP", "税", "融资", "市值", "营收"],
+    "tech": ["AI", "芯片", "算法", "模型", "开源", "半导体", "云计算", "自动驾驶", "机器人", "数据",
+             "算力", "电池", "操作系统", "软件", "互联网", "平台"],
+    "international": ["总统", "总理", "外交部", "联合国", "条约", "峰会", "制裁", "边境", "停火",
+                      "大选", "欧盟", "北约", "使馆"],
+    "domestic": ["国务院", "省委", "市委", "纪委", "监委", "部署", "印发", "试点", "整治", "督查",
+                 "常委会", "发改委", "工信部", "财政部"],
+}
+
+
+def domain_matches(e):
+    """标题与摘要都不含本域关键词，就降级为 general，不用它填必填位。"""
+    kws = DOMAIN_KEYWORDS.get(e.get("domain"))
+    if not kws:
+        return True
+    blob = (e.get("title", "") + " " + (e.get("summary") or ""))
+    return any(k.lower() in blob.lower() for k in kws)
 
 
 def select(entries, sel):
@@ -397,6 +478,10 @@ def select(entries, sel):
         fresh = max(0.0, 1 - hours / 48)
         return e["weight"] * 0.6 + fresh * 0.3 + (0.1 if e.get("cross_confirmed") else 0.0)
 
+    for e in entries:
+        if not domain_matches(e):
+            e["source_domain"] = e.get("domain")
+            e["domain"] = "general"
     ranked = sorted(entries, key=score, reverse=True)
     picked, used = [], set()
     for d in required:
@@ -466,6 +551,7 @@ def main():
     ap.add_argument("--out", required=True, help="JSON 输出路径；同名 .md 会一起生成")
     ap.add_argument("--date", default=datetime.now().strftime("%Y-%m-%d"))
     ap.add_argument("--dry-run", action="store_true", help="不发网络请求，验证配置与流程")
+    ap.add_argument("--no-raw", action="store_true", help="不落盘 .raw.json")
     args = ap.parse_args()
 
     cfg = load_config(args.config)
@@ -488,10 +574,19 @@ def main():
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
     md_path = os.path.splitext(args.out)[0] + ".md"
+    # 已有成稿日报时不覆盖，只写候选清单到 .candidates.md
+    if os.path.exists(md_path) and "## 新闻" in open(md_path, encoding="utf-8").read():
+        md_path = os.path.splitext(args.out)[0] + ".candidates.md"
     with open(md_path, "w", encoding="utf-8") as f:
         f.write(render_md(payload))
 
+    raw_path = os.path.splitext(args.out)[0] + ".raw.json"
+    if not args.no_raw:
+        dump_raw(raw_path, uniq, payload["stats"], sel)
+
     print(f"抓取 {len(entries)} 条 → 保留 {len(kept)} → 去重后 {len(uniq)} → 选中 {len(picked)} 条")
+    if not args.no_raw:
+        print(f"可核对产物：{raw_path}（去重后 {len(uniq)} 条全文条目）")
     if gaps:
         print(f"空缺领域：{', '.join(gaps)}（需在日报中写补位说明）")
     for e in errors:

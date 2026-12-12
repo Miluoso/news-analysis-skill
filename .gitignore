@@ -4,16 +4,16 @@ __pycache__/
 .venv/
 venv/
 
-# 本地产出：存档是个人数据，不进版本库（保留目录结构）
+# 存档只保留最新一层产物，历史运行不入库
 archive/daily/*
 archive/weekly/*
 archive/monthly/*
 !archive/daily/.gitkeep
 !archive/weekly/.gitkeep
 !archive/monthly/.gitkeep
-# 最新一期三层报告保留在仓库，历史运行不入库
-!archive/daily/2026-12-10.md
-!archive/daily/2026-12-10.json
+!archive/daily/2026-12-12.md
+!archive/daily/2026-12-12.json
+!archive/daily/2026-12-12.raw.json
 !archive/weekly/weekly-2026-W50.md
 !archive/monthly/monthly-2026-12.md
 archive/predictions/*
@@ -22,11 +22,9 @@ archive/predictions/*
 !archive/predictions/baselines.json
 archive/predictions/predictions.csv
 
-# 本地配置（含个人订阅源）
-config/sources.yaml
-
-# 预览 / 临时文件
+# 运行时临时文件
 _preview*
 *.tmp
+*.candidates.md
 .DS_Store
 Thumbs.db
