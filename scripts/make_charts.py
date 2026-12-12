@@ -138,7 +138,7 @@ def _stack_labels(items, min_gap=17.0):
 
 def _write(path, svg):
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(svg)
 
 
