@@ -27,7 +27,7 @@ python scripts/package_skill.py     # 生成 dist/news-analysis-skill.zip
 需要自动抓取就先配源，再挂 cron（日报 08:00、周报周一 09:00、月报每月 1 日 10:00）：
 
 ```bash
-cp config/sources.example.yaml config/sources.yaml   # 每类至少 2 个独立来源
+仓库自带 `config/sources.yaml`（16 源，四域各至少 2 个独立来源），安装即用；要换源再改这一份。
 python scripts/fetch_news.py --config config/sources.yaml --out archive/daily/2026-12-10.json
 python scripts/make_charts.py --data examples/chart-data.example.json --out charts/
 ```
@@ -49,7 +49,6 @@ python scripts/validate_report.py archive/daily/daily-2026-12-10.md --mode lite
 先体检再抓取：
 
 ```bash
-cp config/sources.example.yaml config/sources.yaml
 python scripts/probe_sources.py --config config/sources.yaml
 ```
 

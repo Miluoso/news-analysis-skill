@@ -16,7 +16,7 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "dist", "news-analysis-skill.zip")
 
-INCLUDE_FILES = ["SKILL.md", "LICENSE", "config/sources.example.yaml"]
+INCLUDE_FILES = ["SKILL.md", "LICENSE", "config/sources.example.yaml", "config/sources.yaml"]
 INCLUDE_DIRS = ["references", "scripts", "examples"]
 
 
