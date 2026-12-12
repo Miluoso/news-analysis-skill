@@ -83,9 +83,9 @@ python scripts/probe_sources.py --config config/sources.yaml
 
 | 环节 | 文件 | 数据 |
 |---|---|---|
-| 抓取 | `archive/daily/2026-12-12.json` | 780 条 → 过滤 324 → 去重 295 → 选 5；领域国际 1、财经 1、科技 1、国内 1、补位 1 |
-| 原始候选 | `archive/daily/2026-12-12.raw.json` | 去重后 295 条全文条目、分源分域计数，可逐条核对 |
-| 日报 | [archive/daily/2026-12-12.md](archive/daily/2026-12-12.md) | 1845 字，full 模式 5 条，四域齐全，校验 error 0 / warn 0 |
+| 抓取 | `archive/daily/2026-12-12.json` | 751 条 → 过滤 435 → 去重 290 → 选 5；领域国际 1、财经 1、科技 1、国内 1、补位 1 |
+| 原始候选 | `archive/daily/2026-12-12.raw.json` | 去重后 290 条全文条目、分源分域计数，可逐条核对 |
+| 日报 | [archive/daily/2026-12-12.md](archive/daily/2026-12-12.md) | 1826 字，full 模式 5 条，四域齐全，校验 error 0 / warn 0 |
 | 周报 | [archive/weekly/weekly-2026-W50.md](archive/weekly/weekly-2026-W50.md) | 1029 字，覆盖 1/7 天，置信度降级，校验通过 |
 | 月报 | [archive/monthly/monthly-2026-12.md](archive/monthly/monthly-2026-12.md) | 953 字，首期，覆盖 1/4 周，校验通过 |
 
