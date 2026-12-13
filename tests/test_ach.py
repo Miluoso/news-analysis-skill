@@ -99,6 +99,27 @@ class SkepticTest(unittest.TestCase):
             fh.write(text)
         return path
 
+    def test_unconverged_is_info_not_warning(self):
+        c = claim()
+        c["hypotheses"][0]["evidence_against"] = [{"text": "a", "weight": 1}]
+        c["hypotheses"][1]["evidence_against"] = [{"text": "a", "weight": 1}, {"text": "b", "weight": 0.5}]
+        c["hypotheses"][2]["evidence_against"] = [{"text": "a", "weight": 1}, {"text": "b", "weight": 0.5}]
+        findings, _ = ap.analyze({"claims": [c]})
+        levels = {(f.code, f.level) for f in findings}
+        self.assertIn(("A4", "info"), levels)
+        self.assertNotIn("warning", {lvl for _, lvl in levels if _ == "A4"})
+
+    def test_official_primary_not_flagged_as_single_source(self):
+        text = ("# 日报 · 2026-12-12\n\n**元信息**：lite 3 条。\n\n## 新闻 1 · 某结论\n\n```\n信源：中新网　官方通报转述　可信度：高\n```\n"
+                "依据：官方通报原文可查，属一手发布。\n\n1. 事实：某部门发布通报。\n2. 观点：区域级；概率 41–60%，依据是同类通报。\n"
+                "3. 驱动：政治驱动；排除经济。\n4. 框架：通报框架。\n5. 舆情：无数据。\n6. 后续：1 月看结果，置信度中。\n7. 行动：核查对接人。\n")
+        path = self._write(text)
+        try:
+            codes = [f.code for f in ap.skeptic(path)]
+            self.assertNotIn("S1", codes)
+        finally:
+            os.remove(path)
+
     def test_single_source_flagged(self):
         text = ("# 日报 · 2026-12-12\n\n**元信息**：lite 3 条。\n\n## 新闻 1 · 某结论\n\n```\n信源：某媒体　行业媒体　可信度：中\n```\n"
                 "依据：单一媒体报道，未见公告。\n\n1. 事实：某公司宣布裁员 100 人。\n2. 观点：公司级；概率 41–60%，依据是同赛道裁员。\n"
@@ -111,15 +132,20 @@ class SkepticTest(unittest.TestCase):
             os.remove(path)
 
     def test_missing_quantifier_flagged(self):
+        raw = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_raw.json")
+        with open(raw, "w", encoding="utf-8") as fh:
+            json.dump({"items": [{"title": "某结论",
+                                  "summary": "通报显示涉及 320 人、金额 1.2 亿元"}]}, fh, ensure_ascii=False)
         text = ("# 日报 · 2026-12-12\n\n**元信息**：lite 3 条。\n\n## 新闻 1 · 某结论\n\n```\n信源：某媒体　官方　可信度：高\n```\n"
                 "依据：官方通报原文可查。\n\n1. 事实：有关部门发布通报。\n2. 观点：区域级；概率 41–60%，依据是同类通报。\n"
                 "3. 驱动：政治驱动；排除经济。\n4. 框架：通报框架。\n5. 舆情：无数据。\n6. 后续：1 月看结果，置信度中。\n7. 行动：核查对接人。\n")
         path = self._write(text)
         try:
-            codes = [f.code for f in ap.skeptic(path)]
+            codes = [f.code for f in ap.skeptic(path, raw_path=raw)]
             self.assertIn("S2", codes)
         finally:
             os.remove(path)
+            os.remove(raw)
 
 
 if __name__ == "__main__":

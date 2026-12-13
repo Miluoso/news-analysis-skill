@@ -110,9 +110,14 @@ def analyze(data):
     verdicts = []
     for c in data["claims"]:
         rows, best, margin, state = score_claim(c)
-        if state == "未收敛":
-            findings.append(Finding("warning", "A4",
-                                    f"{c['id']} 证据无法区分假设（差距 {margin}），保留待补证", c["id"]))
+        spread = round(rows[-1]["inconsistency"] - rows[0]["inconsistency"], 2) if len(rows) > 1 else 0.0
+        if spread == 0:
+            findings.append(Finding("info", "A6",
+                                    f"{c['id']} 证据对三条假设的推翻力度相同，属无判别力证据，"
+                                    f"按条件写法处理", c["id"]))
+        elif state == "未收敛":
+            findings.append(Finding("info", "A4",
+                                    f"{c['id']} 未收敛（差距 {margin}），按条件写法处理，不硬选", c["id"]))
         assert_id = c.get("report_assertion_hypothesis")
         if assert_id and assert_id != best["id"]:
             findings.append(Finding("warning", "A5",
@@ -174,9 +179,56 @@ def render_markdown(data, verdicts, findings, report_path=None):
     return "\n".join(lines) + "\n"
 
 
-def skeptic(report_path, claims_data=None):
+RAW_CACHE = {"path": None, "items": []}
+
+
+def load_raw(path):
+    if not path or not os.path.exists(path):
+        return []
+    if RAW_CACHE["path"] == path:
+        return RAW_CACHE["items"]
+    with open(path, encoding="utf-8-sig") as fh:
+        data = json.load(fh)
+    RAW_CACHE["path"] = path
+    RAW_CACHE["items"] = data.get("items") or []
+    return RAW_CACHE["items"]
+
+
+def _bigrams(text):
+    t = re.sub(r"[^\u4e00-\u9fa5A-Za-z0-9]", "", text or "")
+    return {t[i:i + 2] for i in range(len(t) - 1)}
+
+
+def _meaningful_numbers(text):
+    stripped = re.sub(r"\d{1,2}\s*月\s*\d{1,2}\s*日|20\d{2}\s*年|\d{1,2}\s*[时点]|\d{1,2}:\d{2}", "", text or "")
+    return bool(re.search(r"\d{2,}", stripped))
+
+
+def raw_numbers(title):
+    """报告条目标题与源文标题做二字组匹配，源文有实质数字则返回 True。
+    匹配不上或源文没有数字，返回 None/False，不据此告警。"""
+    key = re.sub(r"^\s*新闻\s*\d+\s*[·.]\s*", "", title).strip()
+    kb = _bigrams(key)
+    if not kb:
+        return None
+    best, score = None, 0.0
+    for item in RAW_CACHE["items"]:
+        ib = _bigrams(item.get("title", ""))
+        if not ib:
+            continue
+        overlap = len(kb & ib) / max(1, min(len(kb), len(ib)))
+        if overlap > score:
+            best, score = item, overlap
+    if best is None or score < 0.3:
+        return None
+    text = (best.get("summary") or "") + " " + (best.get("title") or "")
+    return _meaningful_numbers(text)
+
+
+def skeptic(report_path, claims_data=None, raw_path=None):
     """审稿人：先跑规则校验，再查三类硬伤（单一信源、无量化的断言、台账对不上）。"""
     findings = []
+    load_raw(raw_path)
     with open(report_path, encoding="utf-8-sig") as fh:
         text = fh.read()
     kind = vr.guess_kind(report_path, text) or "daily"
@@ -190,11 +242,16 @@ def skeptic(report_path, claims_data=None):
         if not re.match(r"(新闻|情报)\s*\d", title):
             continue
         body = sec
-        if re.search(r"单一媒体报道|单一媒体|未获第二信源", body):
+        src_line = re.search(r"信源[：:]([^\n]{0,80})", body)
+        srcs = re.findall(r"[\u4e00-\u9fa5A-Za-z]{2,}(?:网|报|社|台|见闻|时报|新闻|Crunch|Verge|Reuters|Bloomberg)",
+                          src_line.group(1) if src_line else "")
+        primary = re.search(r"官方通报|官方发布|一手|通报原文|气象台|纪委", body)
+        if re.search(r"单一媒体报道|单一媒体|未获第二信源", body) and len(set(srcs)) < 2 and not primary:
             findings.append(Finding("warning", "S1", f"{title}：结论只有单一信源，需降权或补交叉确认", title))
         facts = re.search(r"事实[：:]([^\n]{0,200})", body)
-        if facts and not re.search(r"\d", facts.group(1)):
-            findings.append(Finding("warning", "S2", f"{title}：事实段没有量化数据", title))
+        has_num = raw_numbers(title)
+        if facts and not re.search(r"\d", facts.group(1)) and has_num:
+            findings.append(Finding("warning", "S2", f"{title}：源文有量化数据但事实段没写", title))
         probs = re.findall(r"(很可能|可能|大概率|小概率)[（(](\d{1,3})[–\-~](\d{1,3})%[）)]", body)
         if probs:
             cites = re.findall(r"依据[是为][：:]?([^。；\n]{0,40})", body)
@@ -222,6 +279,7 @@ def main():
     ap.add_argument("--claims", default=None, help="判断与假设的 JSON")
     ap.add_argument("--report", default=None, help="待审报告")
     ap.add_argument("--skeptic", action="store_true", help="只跑审稿")
+    ap.add_argument("--raw", default=None, help="同日 raw.json，用于判断源文是否本来就有量化数据")
     ap.add_argument("--out", default=None, help="把结论写入文件")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
@@ -237,7 +295,7 @@ def main():
     if verdicts:
         text_out = render_markdown(data, verdicts, findings)
     if args.report:
-        sf = skeptic(args.report, data)
+        sf = skeptic(args.report, data, args.raw)
         findings.extend(sf)
         text_out += "\n## 报告审稿\n\n" + "\n".join(f"- {f}" for f in sf) + "\n"
 
@@ -248,8 +306,10 @@ def main():
     else:
         print(text_out)
         errs = [f for f in findings if f.level == "error"]
-        print(f"汇总：判断 {len(verdicts)} 条，error {len(errs)}，"
-              f"warning {len(findings) - len(errs)}")
+        warns = [f for f in findings if f.level == "warning"]
+        infos = [f for f in findings if f.level == "info"]
+        print(f"汇总：判断 {len(verdicts)} 条，error {len(errs)}，warning {len(warns)}，"
+              f"状态项 {len(infos)}")
 
     if args.out:
         with open(args.out, "w", encoding="utf-8", newline="\n") as fh:
