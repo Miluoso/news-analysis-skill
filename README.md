@@ -289,13 +289,31 @@ lite 取 3 条，full 取 5 条；国际、财经、科技、国内每类至少 
 
 周报两张：趋势强度轨迹（周次 × 弱/强/既定，拐点加重）、信号评分卡（影响 × 新颖性，气泡大小是可行动性）。月报三张：多维雷达（四条轴对比进入情景分析的趋势）、行业前景走势（三期分数加排名）、情景概率（四档堆叠）。
 
-图表只画有分数的维度，数据不足就写“暂缓出图”，每张图下面配一句读图结论。
+图表数据从当周周报第 1.1/1.4 节与当月月报第三/五/六节抽成 JSON，再由脚本渲染，`archive/charts/2026-12-12.json` 是本次运行的数据来源；`examples/chart-data.example.json` 只演示多期格式。只画有分数的维度，数据不足写“暂缓出图”，每张图配一句读图结论。
 
 ![趋势强度轨迹](charts/weekly_trend.svg)
 
+读图：首期只有 W50 一个点，强度按弱信号暂定，斜率要连续三周才能判断。
+
+![信号评分卡](charts/weekly_scorecard.svg)
+
+读图：三条候选信号均 14 分以上，按规则进下周指标登记，样本仅一天，处置仍为暂定。
+
+![多维评分](charts/monthly_radar.svg)
+
+读图：T1 影响与广度各 4 分、不确定性 4 分，进情景分析；T2 确定性高但传导慢。
+
+![行业前景走势](charts/monthly_industry.svg)
+
+读图：首期只有一个点，排名仅作下月参照；算力基础设施靠技术与资本分排第一。
+
+![情景概率](charts/monthly_scenario.svg)
+
+读图：黑天鹅 5%，预案按它做，文字判断按基准 55% 写。
+
 ## 存档
 
-产物按 `daily-YYYY-MM-DD.md`、`weekly-YYYY-Www.md`、`monthly-YYYY-MM.md` 存进 `archive/` 对应目录，供下一层读取。周报读 7 天日报，月报读 4 周周报；读不到就写“覆盖不足”，不补写。
+产物按 `archive/daily/YYYY-MM-DD.md`、`archive/weekly/weekly-YYYY-Www.md`、`archive/monthly/monthly-YYYY-MM.md` 存放，供下一层读取；`examples/` 里的样例带 `daily-` 前缀以区分。周报读 7 天日报，月报读 4 周周报；读不到就写“覆盖不足”，不补写。
 
 这是一份给 AI Agent 用的 skill：把目录（含 `references/` 与 `scripts/`）放进 skills 目录，或装 `dist/news-analysis-skill.zip`，然后用中文说“今日日报”。
 

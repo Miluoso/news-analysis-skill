@@ -79,7 +79,9 @@ def rule_prob(rec):
 
 def report(rows, boot=2000):
     done = [r for r in rows if r.get("outcome") is not None]
-    out = {"total": len(rows), "resolved": len(done), "pending": len(rows) - len(done)}
+    voided = [r for r in rows if r.get("status") == "voided"]
+    out = {"total": len(rows), "resolved": len(done),
+           "pending": len(rows) - len(done) - len(voided), "voided": len(voided)}
     if not done:
         return out
     pairs = [(float(r["p"]), int(r["outcome"])) for r in done]
@@ -133,7 +135,8 @@ def main():
     if args.json:
         print(json.dumps(s, ensure_ascii=False, indent=2))
         return 0
-    print(f"台账 {s['total']} 条：已回填 {s['resolved']}，待回填 {s['pending']}")
+    tail = f"，作废 {s.get('voided', 0)}" if s.get("voided") else ""
+    print(f"台账 {s['total']} 条：已回填 {s['resolved']}，待回填 {s['pending']}{tail}")
     if not s["resolved"]:
         print("尚无已回填预测，Brier 无法计算。")
         return 0

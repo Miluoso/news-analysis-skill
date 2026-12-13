@@ -295,8 +295,10 @@ def main():
         else:
             for r in rows:
                 print(f"{r['id']}  p={r['p']:<6} {r['horizon']:<4} 到期 {r['resolve_by'][:10]}  "
-                      f"{'已回填' if r['outcome'] is not None else '待回填'}  {r['text'][:30]}")
-            print(f"\n共 {len(rows)} 条，待回填 {sum(1 for r in rows if r['outcome'] is None)} 条")
+                      f"{'已回填' if r['outcome'] is not None else ('已作废' if r.get('status') == 'voided' else '待回填')}  {r['text'][:30]}")
+            voided = sum(1 for r in rows if r.get("status") == "voided")
+        pending = sum(1 for r in rows if r["outcome"] is None and r.get("status") != "voided")
+        print(f"\n共 {len(rows)} 条，待回填 {pending} 条" + (f"，作废 {voided} 条" if voided else ""))
         return 0
 
     if not args.paths:

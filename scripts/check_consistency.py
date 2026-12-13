@@ -339,6 +339,87 @@ def check_index_coverage(problems):
         problems.append(f"文档提到不存在的脚本：scripts/{name}")
 
 
+def check_archive_layout(problems):
+    """存档命名、图表数据、ACH 条目必须与当日报告同源同名。"""
+    import glob as _glob
+    import json as _json
+    import re as _re
+    daily = sorted(_glob.glob(os.path.join(ROOT, "archive", "daily", "[0-9]*")))
+    names = [os.path.basename(f) for f in daily]
+    names = [n for n in names if not n.endswith(".candidates.md")]
+    for name in names:
+        if not _re.fullmatch(r"\d{4}-\d{2}-\d{2}(\.raw)?\.(md|json)", name):
+            problems.append(f"存档命名不合规：archive/daily/{name}（应为 YYYY-MM-DD.md/.json/.raw.json）")
+    dates = {n[:10] for n in names if _re.match(r"\d{4}-\d{2}-\d{2}", n)}
+    if len(dates) > 1:
+        problems.append(f"存档同时存在多期日报：{sorted(dates)}（只保留最新一期）")
+    for sub, pat in (("weekly", r"weekly-\d{4}-W\d{2}\.md"), ("monthly", r"monthly-\d{4}-\d{2}\.md")):
+        for f in _glob.glob(os.path.join(ROOT, "archive", sub, "*.md")):
+            if not _re.fullmatch(pat, os.path.basename(f)):
+                problems.append(f"存档命名不合规：archive/{sub}/{os.path.basename(f)}")
+    if not dates:
+        return
+    date = max(dates)
+    daily_md = os.path.join(ROOT, "archive", "daily", date + ".md")
+    heads = {}
+    if os.path.exists(daily_md):
+        text = open(daily_md, encoding="utf-8").read()
+        for m in _re.finditer(r"(?m)^## (新闻 \d+ · .+)$", text):
+            heads[m.group(1).split(" · ")[0].replace("新闻 ", "")] = m.group(1)
+    ach = os.path.join(ROOT, "archive", "ach", date + ".json")
+    if os.path.exists(ach):
+        with open(ach, encoding="utf-8") as fh:
+            data = _json.load(fh)
+        for c in data.get("claims", []):
+            story = c.get("story") or ""
+            num = _re.search(r"新闻\s*(\d+)", story)
+            if not num:
+                continue
+            want = heads.get(num.group(1))
+            if want and story.strip() != want.strip():
+                problems.append(f"ACH {c.get('id')} 条目标题与日报不一致：{story} ≠ {want}")
+    chart_data = os.path.join(ROOT, "archive", "charts", date + ".json")
+    if not os.path.exists(chart_data):
+        problems.append(f"缺少当日图表数据：archive/charts/{date}.json")
+    charts = _glob.glob(os.path.join(ROOT, "charts", "*.svg"))
+    if len(charts) != 5:
+        problems.append(f"charts/ 应有 5 张图，实际 {len(charts)} 张")
+
+
+def check_ledger_sync(problems):
+    """当日 active 记录引用的条目，必须在当日日报里真实存在。"""
+    import glob as _glob
+    import json as _json
+    import re as _re
+    files = sorted(_glob.glob(os.path.join(ROOT, "archive", "daily", "[0-9]*.md")))
+    if not files:
+        return
+    daily = files[-1]
+    heads = set(_re.findall(r"(?m)^## (新闻 \d+ · .+)$", open(daily, encoding="utf-8").read()))
+    ledger = os.path.join(ROOT, "archive", "predictions", "predictions.jsonl")
+    if not os.path.exists(ledger):
+        return
+    stem = os.path.basename(daily)
+    with open(ledger, encoding="utf-8-sig") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rec = _json.loads(line)
+            except _json.JSONDecodeError:
+                problems.append(f"台账存在无法解析的行：{line[:30]}")
+                continue
+            if rec.get("status") == "voided":
+                continue
+            for ref in rec.get("source_refs") or []:
+                name, _, frag = str(ref).partition("#")
+                if os.path.basename(name) != stem or not frag:
+                    continue
+                if frag not in heads:
+                    problems.append(f"台账 {rec.get('id')} 引用的条目不在当日日报里：{frag}")
+
+
 def check_zip(problems):
     path = os.path.join(ROOT, ZIP)
     if not os.path.exists(path):
@@ -373,6 +454,8 @@ def main():
     check_link_checker_works(problems)
     check_run_numbers(problems)
     check_index_coverage(problems)
+    check_archive_layout(problems)
+    check_ledger_sync(problems)
     check_zip(problems)
     check_doc_scripts(problems)
 

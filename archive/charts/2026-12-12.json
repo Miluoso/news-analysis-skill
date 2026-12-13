@@ -1,0 +1,120 @@
+{
+  "_readme": "由 archive 周报 W50 1.1/1.4 与月报第三/五/六节抽出，用于生成仓库内图表；首期只有单期数据。",
+  "weekly": {
+    "weeks": [
+      "W50"
+    ],
+    "trends": [
+      {
+        "name": "算力设施安全化",
+        "levels": [
+          3
+        ]
+      },
+      {
+        "name": "医保价格结构调整",
+        "levels": [
+          2
+        ]
+      },
+      {
+        "name": "地方反腐通报",
+        "levels": [
+          2
+        ]
+      }
+    ],
+    "signals": [
+      {
+        "name": "算力设施物理防护",
+        "novelty": 5,
+        "impact": 3,
+        "actionability": 3,
+        "source_quality": 3
+      },
+      {
+        "name": "欧洲审查扩围",
+        "novelty": 4,
+        "impact": 5,
+        "actionability": 3,
+        "source_quality": 4
+      },
+      {
+        "name": "医保价格结构调价",
+        "novelty": 3,
+        "impact": 4,
+        "actionability": 4,
+        "source_quality": 4
+      }
+    ],
+    "trend_note": "读图：首期只有 W50 一个数据点，强度按弱信号暂定；强度轨迹需连续三周才有斜率。",
+    "scorecard_note": "读图：三条候选信号均 14 分以上，按规则都进下周指标登记；样本仅一天，处置仍为暂定。"
+  },
+  "monthly": {
+    "months": [
+      "2026-12"
+    ],
+    "trends": [
+      {
+        "id": "T1",
+        "name": "算力设施安全化",
+        "values": [
+          4,
+          4,
+          3,
+          4
+        ]
+      },
+      {
+        "id": "T2",
+        "name": "医疗服务价格结构调整",
+        "values": [
+          4,
+          2,
+          2,
+          3
+        ]
+      }
+    ],
+    "industries": [
+      {
+        "name": "算力基础设施与安防",
+        "scores": [
+          3.6
+        ],
+        "rank": 1,
+        "rank_change": 0
+      },
+      {
+        "name": "医疗技术服务",
+        "scores": [
+          3.4
+        ],
+        "rank": 2,
+        "rank_change": 0
+      },
+      {
+        "name": "政务 IT",
+        "scores": [
+          3.0
+        ],
+        "rank": 3,
+        "rank_change": 0
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "算力设施安全化",
+        "probs": {
+          "基准": 55,
+          "乐观": 20,
+          "悲观": 20,
+          "黑天鹅": 5
+        }
+      }
+    ],
+    "radar_note": "读图：T1 影响与广度均 4 分、不确定性 4 分，按规则进情景分析；T2 确定性高但传导慢。",
+    "industry_note": "读图：首期只有 2026-12 一个点，排名仅作下月参照；算力基础设施排第一靠技术分与资本分。",
+    "scenario_note": "读图：黑天鹅 5%，按它做预案、按基准 55% 写判断。"
+  }
+}

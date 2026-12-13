@@ -25,6 +25,9 @@ REQUIRED = ["id", "made_at", "text", "event_def", "p", "p_band", "basis", "horiz
             "resolve_by", "outcome", "resolved_at", "outcome_src", "source_refs", "baseline"]
 
 
+ALLOWED_STATUS = {"active", "voided"}
+
+
 def check_line(i, rec):
     issues = []
     missing = [f for f in REQUIRED if f not in rec]
@@ -54,7 +57,44 @@ def check_line(i, rec):
                 issues.append(f"L5 行{i} p={p} 与区间 {rec['p_band']} 中点不一致")
         except ValueError:
             issues.append(f"L5 行{i} p_band 无法解析：{rec['p_band']}")
+    status = rec.get("status", "active")
+    if status not in ALLOWED_STATUS:
+        issues.append(f"L8 行{i} status 取值非法：{status}")
+    if status == "voided":
+        if not rec.get("void_reason"):
+            issues.append(f"L8 行{i} voided 记录缺 void_reason")
+        if rec.get("outcome") is not None:
+            issues.append(f"L8 行{i} voided 记录不应有 outcome")
+    elif rec.get("void_reason"):
+        issues.append(f"L8 行{i} 非 voided 记录不应带 void_reason")
     return issues
+
+
+def rotated_refs(ledger_path):
+    """统计 source_refs 指向已被轮换移出的报告：属历史保留，不算失败。"""
+    base = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(ledger_path))))
+    missing = []
+    if not os.path.exists(ledger_path):
+        return missing
+    with open(ledger_path, encoding="utf-8-sig") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rec = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if rec.get("status") == "voided":
+                continue
+            for ref in rec.get("source_refs") or []:
+                name = str(ref).split("#", 1)[0]
+                if not name.endswith(".md"):
+                    continue
+                hit = os.path.join(base, "archive", "daily", os.path.basename(name))
+                if not os.path.exists(hit):
+                    missing.append((rec.get("id"), name))
+    return missing
 
 
 def validate(path):
@@ -93,6 +133,11 @@ def main():
             print("  " + x)
     else:
         print(f"{args.ledger} 通过：字段、时间顺序、区间一致性均合规")
+        rotated = rotated_refs(args.ledger)
+        if rotated:
+            ids = sorted({r[0] for r in rotated})
+            print(f"历史保留：{len(ids)} 条记录引用的报告已按轮换规则移出仓库（{', '.join(ids[:6])}"
+                  f"{'…' if len(ids) > 6 else ''}），回填以 id 为准")
     return 1 if issues else 0
 
 

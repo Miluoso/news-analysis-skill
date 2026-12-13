@@ -593,3 +593,25 @@ class LedgerTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class LedgerStatusTest(unittest.TestCase):
+    def test_voided_requires_reason_and_no_outcome(self):
+        import json as _json
+        import sys as _sys
+        import tempfile
+        _sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+        import validate_ledger as vl
+        base = {"id": "P-2026-12-13-001", "made_at": "2026-12-13T00:00:00+00:00",
+                "text": "x", "event_def": "x", "p": 0.505, "p_band": "41–60%",
+                "basis": "先例", "horizon": "1m", "resolve_by": "2027-01-13T00:00:00+00:00",
+                "outcome": None, "resolved_at": None, "outcome_src": None,
+                "source_refs": [], "baseline": 0.5, "notes": ""}
+        bad = dict(base, status="voided")
+        good = dict(base, status="voided", void_reason="草稿条目被替换")
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "l.jsonl")
+            with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(_json.dumps(bad, ensure_ascii=False) + "\n" + _json.dumps(good, ensure_ascii=False) + "\n")
+            issues = vl.validate(path)
+            self.assertTrue(any("L8" in i and "void_reason" in i for i in issues))
+            self.assertFalse(any("L8" in i and "不带" in i for i in issues))
