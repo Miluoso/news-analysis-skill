@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """新闻分析 Skill · 报告图表生成
 
@@ -105,7 +105,19 @@ def rect(x, y, w, h, fill, opacity=None):
     return f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" fill="{fill}"{op}/>'
 
 
-def frame(body, kicker, title, h, note=None):
+MIN_POINTS = 3
+
+
+def insufficient_overlay(points, h):
+    """数据点少于 3 个时叠加提示，避免读者把单期数值当趋势。"""
+    if points >= MIN_POINTS:
+        return ""
+    msg = f"样本不足（{points} 期），暂缓趋势判断"
+    return (rect(0, 88, W, h - 110, "#FCFBF8", opacity="0.55")
+            + text(W / 2, h / 2, msg, size=20, fill=MUTED, anchor="middle", family=SERIF))
+
+
+def frame(body, kicker, title, h, note=None, points=None):
     parts = [rect(0, 0, W, h, PAPER)]
     parts.append(text(40, 40, kicker.upper(), size=8.5, fill=MUTED, spacing="2.2"))
     parts.append(text(40, 70, title, size=19, fill=INK, family=SERIF, spacing="0.3"))
@@ -114,7 +126,8 @@ def frame(body, kicker, title, h, note=None):
         parts.append(text(40, h - 22, note, size=10, fill=MUTED))
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{h}" '
             f'viewBox="0 0 {W} {h}" role="img" aria-label="{esc(title)}">\n'
-            f'<title>{esc(title)}</title>\n' + "".join(parts) + "".join(body) + "\n</svg>\n")
+            f'<title>{esc(title)}</title>\n' + "".join(parts) + "".join(body)
+            + (insufficient_overlay(points, h) if points is not None else "") + "\n</svg>\n")
 
 
 def end_label(x, y, name, color, sub=None):
@@ -194,7 +207,8 @@ def weekly_trend(data, path):
     for lab in _stack_labels(labels, 18.0):
         body.append(end_label(lab["x"], lab["y"], lab["name"], lab["color"]))
 
-    svg = frame(body, "Weekly · Trend trajectory", "趋势强度轨迹", h, data.get("trend_note") or data.get("note"))
+    svg = frame(body, "Weekly · Trend trajectory", "趋势强度轨迹", h, data.get("trend_note") or data.get("note"),
+                 points=len(data.get("weeks") or []))
     _write(path, svg)
     return path
 
@@ -290,7 +304,7 @@ def monthly_radar(data, path):
         body.append(text(W - 264, ly - 2, t["name"][:18], size=11, fill=INK))
 
     svg = frame(body, "Monthly · Multi-dimension profile", "多维评分", h,
-                data.get("radar_note") or data.get("note"))
+                data.get("radar_note") or data.get("note"), points=1)
     _write(path, svg)
     return path
 
@@ -341,7 +355,7 @@ def monthly_industry(data, path):
         body.append(end_label(lab["x"], lab["y"], lab["name"], lab["color"], lab.get("sub")))
 
     note = data.get("industry_note") or (data.get("note") if len(months) > 1 else None)
-    svg = frame(body, "Monthly · Industry outlook", "行业前景走势", h, note)
+    svg = frame(body, "Monthly · Industry outlook", "行业前景走势", h, note, points=len(months))
     _write(path, svg)
     return path
 

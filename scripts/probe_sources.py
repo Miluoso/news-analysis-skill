@@ -61,6 +61,7 @@ def main():
     ap = argparse.ArgumentParser(description="信息源体检")
     ap.add_argument("--config", default="config/sources.yaml")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--out", default=None, help="体检结果落盘路径，默认 archive/health/health.json")
     args = ap.parse_args()
 
     if not os.path.exists(args.config):
@@ -70,6 +71,21 @@ def main():
     cfg = fn.load_config(args.config)
     defaults = cfg.get("defaults", {})
     rows = [probe(s, defaults) for s in cfg.get("sources", [])]
+
+    out_path = args.out or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                       "archive", "health", "health.json")
+    ok = sum(1 for r in rows if r["ok"])
+    payload = {
+        "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "config": os.path.abspath(args.config),
+        "total": len(rows),
+        "ok": ok,
+        "domains_ok": sorted({r.get("domain") for r in rows if r["ok"] and r.get("domain")}),
+        "results": rows,
+    }
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(payload, fh, ensure_ascii=False, indent=2)
 
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=2))
@@ -83,6 +99,7 @@ def main():
                   f"{r.get('warn') or r.get('reason', '')}")
         domains = {r.get("domain") for r in rows if r["ok"]}
         print(f"\n可用 {ok}/{len(rows)}，覆盖领域：{'、'.join(sorted(d for d in domains if d))}")
+        print(f"已写入 {out_path}（体检时间 {payload['checked_at']}）")
         need = set(cfg.get("selection", {}).get("domains_required", []))
         missing = need - domains
         if missing:

@@ -264,6 +264,7 @@ def main():
     ap.add_argument("--outcome", type=int, choices=[0, 1])
     ap.add_argument("--src", default=None)
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--due", action="store_true", help="列出已到期或 7 天内到期的待回填记录")
     ap.add_argument("--export-csv", dest="export_csv", default=None)
     args = ap.parse_args()
 
@@ -286,6 +287,28 @@ def main():
             return 2
         print(json.dumps(row, ensure_ascii=False, indent=2) if args.json
               else f"已回填 {row['id']}：outcome={row['outcome']}")
+        return 0
+
+    if args.due:
+        rows = load(args.ledger)
+        now = datetime.now(timezone.utc)
+        due = []
+        for r in rows:
+            if r.get("outcome") is not None or r.get("status") == "voided":
+                continue
+            deadline = parse_iso(r.get("resolve_by"))
+            if not deadline:
+                continue
+            days = (deadline - now).days
+            if days <= 7:
+                due.append((days, r))
+        due.sort(key=lambda x: x[0])
+        if not due:
+            print("没有 7 天内到期的待回填记录")
+        else:
+            print("到期提醒（负数表示已逾期）：")
+            for days, r in due:
+                print(f"  {r['id']}  {days:+d} 天  {r.get('text', '')[:30]}  到期 {r.get('resolve_by')}")
         return 0
 
     if args.list:

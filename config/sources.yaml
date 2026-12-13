@@ -165,6 +165,7 @@ sources:
     url: http://www.news.cn/politics/news_politics.xml
     paid: false
     weight: 0.95
+    no_timestamp: true   # 该源条目不写 pubDate，时间只能按链接日期推断
 
   - id: jiemian
     name: 界面新闻

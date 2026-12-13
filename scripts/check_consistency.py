@@ -420,6 +420,39 @@ def check_ledger_sync(problems):
                     problems.append(f"台账 {rec.get('id')} 引用的条目不在当日日报里：{frag}")
 
 
+def check_health_and_claims(problems):
+    """体检结果必须落盘；文档不得写死可用源数量；图表必须带样本不足提示。"""
+    import json as _json
+    import re as _re
+    health = os.path.join(ROOT, "archive", "health", "health.json")
+    if not os.path.exists(health):
+        problems.append("缺少体检结果：archive/health/health.json（先跑 probe_sources.py）")
+    else:
+        with open(health, encoding="utf-8") as fh:
+            data = _json.load(fh)
+        for key in ("checked_at", "total", "ok", "results"):
+            if key not in data:
+                problems.append(f"health.json 缺字段：{key}")
+    for doc in ("README.md", "README.en.md"):
+        path = os.path.join(ROOT, doc)
+        if not os.path.exists(path):
+            continue
+        text = open(path, encoding="utf-8").read()
+        if _re.search(r"\d{1,2}\s*/\s*16\s*(?:可用|reachable)", text):
+            problems.append(f"{doc} 写死了源可用数（{doc} 里的 N/16），会过期，应引用 health.json")
+    for f in os.listdir(os.path.join(ROOT, "charts")):
+        if not f.endswith(".svg"):
+            continue
+        svg = open(os.path.join(ROOT, "charts", f), encoding="utf-8").read()
+        chart_data = os.path.join(ROOT, "archive", "charts")
+        dates = sorted(x for x in os.listdir(chart_data) if x.endswith(".json")) if os.path.isdir(chart_data) else []
+        if not dates:
+            continue
+        payload = _json.load(open(os.path.join(chart_data, dates[-1]), encoding="utf-8"))
+        if f == "weekly_trend.svg" and len(payload["weekly"]["weeks"]) < 3 and "样本不足" not in svg:
+            problems.append("weekly_trend.svg 数据点不足 3 期却没标样本不足")
+
+
 def check_zip(problems):
     path = os.path.join(ROOT, ZIP)
     if not os.path.exists(path):
@@ -456,6 +489,7 @@ def main():
     check_index_coverage(problems)
     check_archive_layout(problems)
     check_ledger_sync(problems)
+    check_health_and_claims(problems)
     check_zip(problems)
     check_doc_scripts(problems)
 

@@ -48,7 +48,9 @@ The repository ships `config/sources.yaml` (16 sources, at least two independent
 python scripts/probe_sources.py --config config/sources.yaml
 ```
 
-2026-12-12 health check: 16/16 reachable (source health, not daily coverage).
+Health results are written to `archive/health/health.json` with a timestamp, per-source item counts, the newest item time and any anomaly notes. This README does not state a fixed reachable count; read that file for the latest probe.
+
+Sources do fail. The fetcher degrades automatically: after three consecutive failures a source is skipped and recorded under `source_skipped`, without blocking the rest; a success resets the counter (`archive/health/failures.json`). Public RSSHub instances are a stopgap; self-host for production (`docker run -d -p 1200:1200 diygod/rsshub`). Xinhua Politics publishes no timestamps, so it is flagged `no_timestamp: true`: its entries lose half their freshness weight and the report says the time is inferred from the link.
 
 | Domain | Sources |
 |---|---|

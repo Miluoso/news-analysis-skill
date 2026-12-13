@@ -615,3 +615,23 @@ class LedgerStatusTest(unittest.TestCase):
             issues = vl.validate(path)
             self.assertTrue(any("L8" in i and "void_reason" in i for i in issues))
             self.assertFalse(any("L8" in i and "不带" in i for i in issues))
+
+
+class CoverageAndChecklistTest(unittest.TestCase):
+    def test_weekly_without_coverage_label_fails(self):
+        text = "# 周报 · 2026-W50\n\n**元信息**：覆盖不足。\n\n## 一、信号汇总\n\n内容。\n"
+        codes = [i.rule for i in v.validate(text, "weekly", "lite") if i.level == "error"]
+        self.assertIn("H2", codes)
+
+    def test_monthly_with_coverage_label_passes_that_rule(self):
+        text = "# 月报 · 2026-12\n\n**元信息**：覆盖 1/4 周。\n"
+        self.assertFalse([i for i in v.validate(text, "monthly", "lite") if "覆盖度" in i.msg])
+
+    def test_checklist_writes_ten_items(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "review.yaml")
+            v.write_checklist(out, "x.md")
+            body = open(out, encoding="utf-8").read()
+            self.assertEqual(body.count("  - id: S"), 10)
+            self.assertIn("verdict:", body)

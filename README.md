@@ -41,6 +41,8 @@ python scripts/make_charts.py --data examples/chart-data.example.json --out char
 python scripts/validate_report.py archive/daily/2026-12-12.md --mode full
 ```
 
+先说明边界：这套校验器只管形式层。跑完会打印一句"语义层需人审"，语义层按 `references/98-质检清单.md` 的 10 项由人复核，`--checklist out.yaml` 可生成签字表。
+
 检查项：字数上限、7 步完整性与顺序、条件化预测的两条分支、概率词 60 字内的依据、周报趋势成熟度标注、STEEPLED 八维、趋势与编号的可追溯性、空动作词、关注指标的来源与阈值、情绪提示、概率是否给出区间（无区间无法记账）、月报四档情景与预警、评分卡与处置一致性、图表读图结论。存在 error 时退出码为 1。
 
 规则与校验项的对应关系写在 [SKILL.md](SKILL.md) 第三节：15 条硬规则，每条一个编号，校验器和测试都按编号对齐。
@@ -53,7 +55,9 @@ python scripts/validate_report.py archive/daily/2026-12-12.md --mode full
 python scripts/probe_sources.py --config config/sources.yaml
 ```
 
-2026-12-12 体检：16/16 可用（源健康度，不等于当日有合格条目）。
+体检结果写进 `archive/health/health.json`（含体检时间、每源条目数、最新一条时间、异常说明），README 不写死"可用 N/16"这类会过期的结论，以该文件最近一次记录为准。
+
+源会失效，抓取层按失败次数自动降级：同一源连续 3 次失败，下次抓取直接跳过并写进 `source_skipped`，不阻塞其他源；恢复成功后计数清零（计数存在 `archive/health/failures.json`）。公共 RSSHub 实例只作临时方案，长期用建议自建：`docker run -d -p 1200:1200 diygod/rsshub`。新华社时政源不提供发布时间，配置里标 `no_timestamp: true`，该源条目的时效权重减半，报告元信息注明"时间按链接推断"。
 
 | 领域 | 源 |
 |---|---|
@@ -127,7 +131,7 @@ python scripts/make_calibration.py                               # 校准图
 python scripts/validate_ledger.py                                # 台账体检
 ```
 
-JSONL 为唯一事实来源，CSV 为导出视图（`--export-csv`）。记分两个入口同源：`score_forecasts.py` 给 Brier、BSS、三项分解、bootstrap 95% 区间、按视野与依据分组，并对 0.5、气候态、机械规则三种基线各算一次 BSS；`score_brier.py` 给 BS、命中率、区分度与分箱可靠度。回填不足 100 条只报“方法演示”。口径与红线见 [references/14-预测台账.md](references/14-预测台账.md)。
+到期项用 `python scripts/log_predictions.py --due` 列出（7 天内到期与已逾期）。JSONL 为唯一事实来源，CSV 为导出视图（`--export-csv`）。台账目前是**记账方法演示**：10 条记录里 1 条作废、9 条待回填，基线 n=0，样本远不到 100 条，任何 Brier/BSS 数字都不构成预测能力证据，回填到 100 条以上才谈结论。记分两个入口同源：`score_forecasts.py` 给 Brier、BSS、三项分解、bootstrap 95% 区间、按视野与依据分组，并对 0.5、气候态、机械规则三种基线各算一次 BSS；`score_brier.py` 给 BS、命中率、区分度与分箱可靠度。回填不足 100 条只报“方法演示”。口径与红线见 [references/14-预测台账.md](references/14-预测台账.md)。
 
 ## 一致性检查
 

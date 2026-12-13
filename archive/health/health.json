@@ -1,0 +1,176 @@
+{
+  "checked_at": "2026-12-13T11:44:13+00:00",
+  "config": "C:\\Users\\guo20\\lobsterai\\project\\news-analysis-skill\\config\\sources.yaml",
+  "total": 16,
+  "ok": 16,
+  "domains_ok": [
+    "domestic",
+    "finance",
+    "international",
+    "tech"
+  ],
+  "results": [
+    {
+      "id": "bbc",
+      "domain": "international",
+      "name": "BBC News",
+      "url": "https://hub.slarker.me/bbc/world",
+      "ok": true,
+      "count": 28,
+      "newest": "2026-12-13 10:38",
+      "age_hours": 1.1
+    },
+    {
+      "id": "reuters",
+      "domain": "international",
+      "name": "Reuters",
+      "url": "https://hub.slarker.me/reuters/world",
+      "ok": true,
+      "count": 20,
+      "newest": "2026-12-13 02:42",
+      "age_hours": 9.0
+    },
+    {
+      "id": "nyt-cn",
+      "domain": "international",
+      "name": "纽约时报中文网",
+      "url": "https://hub.slarker.me/nytimes/world",
+      "ok": true,
+      "count": 10,
+      "newest": "2026-12-11 04:33",
+      "age_hours": 55.2
+    },
+    {
+      "id": "france24",
+      "domain": "international",
+      "name": "France 24",
+      "url": "https://www.france24.com/en/rss",
+      "ok": true,
+      "count": 24,
+      "newest": "2026-12-13 11:15",
+      "age_hours": 0.5
+    },
+    {
+      "id": "cgtn",
+      "domain": "international",
+      "name": "CGTN",
+      "url": "https://www.cgtn.com/subscribe/rss/section/world.xml",
+      "ok": true,
+      "count": 50,
+      "newest": "2026-12-13 02:18",
+      "age_hours": 9.4
+    },
+    {
+      "id": "globaltimes",
+      "domain": "international",
+      "name": "Global Times",
+      "url": "https://www.globaltimes.cn/rss/outbrain.xml",
+      "ok": true,
+      "count": 50,
+      "newest": "2026-12-10 00:00",
+      "age_hours": 83.7,
+      "warn": "最新一条已 3 天前，疑似停更"
+    },
+    {
+      "id": "caixin",
+      "domain": "finance",
+      "name": "财新网",
+      "url": "https://hub.slarker.me/caixin/latest",
+      "via": "https://rsshub.ktachibana.party/caixin/latest",
+      "ok": true,
+      "count": 18,
+      "newest": "2026-12-13 10:57",
+      "age_hours": 0.8
+    },
+    {
+      "id": "cls",
+      "domain": "finance",
+      "name": "财联社电报",
+      "url": "https://hub.slarker.me/cls/telegraph",
+      "via": "https://rsshub.liumingye.cn/cls/telegraph",
+      "ok": true,
+      "count": 20,
+      "newest": "2026-12-13 11:29",
+      "age_hours": 0.2
+    },
+    {
+      "id": "wallstreetcn",
+      "domain": "finance",
+      "name": "华尔街见闻",
+      "url": "https://dedicated.wallstreetcn.com/rss.xml",
+      "ok": true,
+      "count": 55,
+      "newest": "2026-12-13 19:09",
+      "age_hours": 0.6
+    },
+    {
+      "id": "eastmoney",
+      "domain": "finance",
+      "name": "东方财富",
+      "url": "http://rss.eastmoney.com/rss_partener.xml",
+      "ok": true,
+      "count": 90,
+      "newest": "2026-12-13 19:30",
+      "age_hours": 0.2
+    },
+    {
+      "id": "techcrunch",
+      "domain": "tech",
+      "name": "TechCrunch",
+      "url": "https://techcrunch.com/feed/",
+      "ok": true,
+      "count": 20,
+      "newest": "2026-12-12 22:10",
+      "age_hours": 13.6
+    },
+    {
+      "id": "tmtpost",
+      "domain": "tech",
+      "name": "钛媒体",
+      "url": "https://www.tmtpost.com/rss.xml",
+      "ok": true,
+      "count": 16,
+      "newest": "2026-12-13 18:00",
+      "age_hours": 1.7
+    },
+    {
+      "id": "verge",
+      "domain": "tech",
+      "name": "The Verge",
+      "url": "https://www.theverge.com/rss/index.xml",
+      "ok": true,
+      "count": 10,
+      "newest": "2026-12-12 14:13",
+      "age_hours": 16.5
+    },
+    {
+      "id": "chinanews",
+      "domain": "domestic",
+      "name": "中国新闻网",
+      "url": "https://www.chinanews.com.cn/rss/scroll-news.xml",
+      "ok": true,
+      "count": 30,
+      "newest": "2026-12-13 19:39",
+      "age_hours": 0.1
+    },
+    {
+      "id": "xinhua-politics",
+      "domain": "domestic",
+      "name": "新华社时政",
+      "url": "http://www.news.cn/politics/news_politics.xml",
+      "ok": true,
+      "count": 300,
+      "warn": "条目没有发布时间，靠链接日期过滤"
+    },
+    {
+      "id": "jiemian",
+      "domain": "domestic",
+      "name": "界面新闻",
+      "url": "https://a.jiemian.com/index.php?m=article&a=rss",
+      "ok": true,
+      "count": 30,
+      "newest": "2026-12-13 19:12",
+      "age_hours": 0.5
+    }
+  ]
+}

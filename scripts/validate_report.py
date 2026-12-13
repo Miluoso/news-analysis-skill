@@ -494,6 +494,31 @@ def validate(text, kind, mode, report_path=None, source_json=None):
     return issues
 
 
+SEMANTIC_ITEMS = [
+    "数量级对不对",
+    "时间对不对",
+    "主体有没有错位",
+    "依据是不是真依据",
+    "概率与影响层级是否匹配",
+    "传导链每一层是否独立成立",
+    "有没有把相关写成因果",
+    "空话清理",
+    "重复检查",
+    "读图结论是否落到动作",
+]
+
+
+def write_checklist(path, report):
+    lines = [f"# 语义层人审清单", f"report: {report}", "reviewer: \"\"", "reviewed_at: \"\"", "items:"]
+    for i, name in enumerate(SEMANTIC_ITEMS, 1):
+        lines.append(f"  - id: S{i}")
+        lines.append(f"    check: {name}")
+        lines.append("    verdict: \"\"   # pass | fail | na")
+        lines.append("    note: \"\"")
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n".join(lines) + "\n")
+
+
 def main():
     ap = argparse.ArgumentParser(description="按硬规则校验报告")
     ap.add_argument("paths", nargs="+")
@@ -501,6 +526,7 @@ def main():
     ap.add_argument("--mode", choices=["lite", "full", "deep"], default="lite")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--source-json", default=None, help="当日抓取 JSON，用于核验领域覆盖")
+    ap.add_argument("--checklist", default=None, help="把 10 项语义人审写成 YAML 骨架，输出到该路径")
     args = ap.parse_args()
 
     payload, failed = {}, False
@@ -517,6 +543,8 @@ def main():
             print(f"{p}: 深度档仅用于日报，周报月报请用 lite/full", file=sys.stderr)
             return 2
         issues = validate(text, kind, args.mode, report_path=p, source_json=args.source_json)
+        if args.checklist:
+            write_checklist(args.checklist, p)
         payload[p] = {"kind": kind, "mode": args.mode, "chars": visible_chars(text),
                       "issues": [i.as_dict() for i in issues]}
         if any(i.level == "error" for i in issues):
@@ -533,6 +561,9 @@ def main():
                 print("  " + str(Issue(**{k: i[k] for k in ("rule", "level", "msg", "line", "hint")})))
             if not r["issues"]:
                 print("  通过")
+        print("\n说明：以上为形式层校验（结构、字段、编号、字数、词表、重复句）。"
+              "语义层（依据是否成立、因果链是否独立、量级是否自洽）不在其中，按 "
+              "references/98-质检清单.md 的 10 项人审，可用 --checklist 生成签字表。")
     return 1 if failed else 0
 
 

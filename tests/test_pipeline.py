@@ -196,3 +196,54 @@ class ConfigParseTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SourceHealthTest(unittest.TestCase):
+    """源降级与时间推断：连续失败跳过、无时间源降权。"""
+
+    def setUp(self):
+        import importlib
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+        self.fn = importlib.reload(importlib.import_module("fetch_news"))
+
+    def test_collect_returns_three_values(self):
+        out = self.fn.collect({"sources": [], "defaults": {}}, dry_run=True)
+        self.assertEqual(len(out), 3)
+
+    def test_skips_source_after_consecutive_failures(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "failures.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump({"dead-source": 3}, fh)
+            original = self.fn.source_health_path
+            self.fn.source_health_path = lambda: path
+            try:
+                cfg = {"defaults": {"max_consecutive_failures": 3},
+                       "sources": [{"id": "dead-source", "name": "挂掉的源", "url": "http://127.0.0.1:9/x"}]}
+                entries, errors, skipped = self.fn.collect(cfg, dry_run=False)
+                self.assertEqual(entries, [])
+                self.assertEqual(skipped[0]["source"], "dead-source")
+                self.assertTrue(errors and "跳过" in errors[0]["error"])
+            finally:
+                self.fn.source_health_path = original
+
+    def test_time_inferred_source_loses_freshness(self):
+        entries = [
+            {"title": "t", "link": "l", "summary": "s", "published": NOW - timedelta(hours=1),
+             "weight": 0.8, "domain": "domestic", "source_name": "A", "time_inferred": "url",
+             "cross_confirmed": []},
+            {"title": "u", "link": "m", "summary": "s", "published": NOW - timedelta(hours=1),
+             "weight": 0.8, "domain": "domestic", "source_name": "B", "time_inferred": None,
+             "cross_confirmed": []},
+        ]
+        picked, _ = self.fn.select(entries, {"per_report": 2, "domains_required": []})
+        self.assertEqual(picked[0]["source_name"], "B")
+
+    def test_no_timestamp_marks_time_inferred(self):
+        cfg = {"defaults": {}, "sources": [{"id": "x", "name": "无时间源", "url": "http://127.0.0.1:9/x",
+                                            "domain": "domestic", "no_timestamp": True}]}
+        entries, _, _ = self.fn.collect(cfg, dry_run=True)
+        self.assertEqual(entries, [])

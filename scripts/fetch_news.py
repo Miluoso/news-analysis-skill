@@ -286,11 +286,37 @@ def _parse_feed_strict(data):
 
 # ---------------- 处理 ----------------
 
+def source_health_path():
+    base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base, "archive", "health", "failures.json")
+
+
+def load_failures():
+    path = source_health_path()
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_failures(data):
+    path = source_health_path()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(data, fh, ensure_ascii=False, indent=2, sort_keys=True)
+
+
 def collect(cfg, dry_run=False):
     defaults = cfg.get("defaults", {})
     timeout = defaults.get("timeout", 15)
     ua = defaults.get("user_agent", DEFAULT_UA)
     entries, errors = [], []
+    fail_counts = load_failures()
+    max_fail = int(defaults.get("max_consecutive_failures", 3))
+    skipped = []
 
     for src in cfg.get("sources", []):
         url = src.get("url")
@@ -298,6 +324,11 @@ def collect(cfg, dry_run=False):
             continue
         # 直连拿不到就按顺序试镜像（RSSHub 公共实例等），任一成功即止
         candidates = [(url, "direct")] + [(u, "mirror") for u in src.get("fallbacks", []) or []]
+        sid = src.get("id")
+        if not dry_run and fail_counts.get(sid, 0) >= max_fail:
+            skipped.append({"source": sid, "name": src.get("name"), "failures": fail_counts.get(sid)})
+            errors.append({"source": sid, "error": f"连续失败 {fail_counts.get(sid)} 次，本次跳过"})
+            continue
         parsed, used, last_err = [], None, None
         for cand_url, kind in candidates:
             try:
@@ -316,6 +347,10 @@ def collect(cfg, dry_run=False):
             print(f"[镜像] {src.get('id')} 直连失败，改用 {used[1]}", file=sys.stderr)
         if not parsed:
             errors.append({"source": src.get("id") or src.get("name"), "error": last_err or "无数据"})
+            if not dry_run:
+                fail_counts[sid] = int(fail_counts.get(sid, 0)) + 1
+        elif not dry_run:
+            fail_counts.pop(sid, None)
         for it in parsed:
             if not it["title"] or not it["link"]:
                 continue
@@ -328,9 +363,12 @@ def collect(cfg, dry_run=False):
                 "paid": bool(src.get("paid")),
                 "weight": float(src.get("weight", 0.6)),
                 "via": used[1] if used else url,
+                "time_inferred": "url" if src.get("no_timestamp") else None,
             })
         time.sleep(max(1.0, float(src.get("interval", defaults.get("interval", 1.0)))))
-    return entries, errors
+    if not dry_run:
+        save_failures(fail_counts)
+    return entries, errors, skipped
 
 
 def dump_raw(path, kept, stats, selection):
@@ -476,6 +514,8 @@ def select(entries, sel):
         pub = e.get("published")
         hours = (datetime.now(timezone.utc) - pub).total_seconds() / 3600 if pub else 48
         fresh = max(0.0, 1 - hours / 48)
+        if e.get("time_inferred"):
+            fresh *= 0.5
         return e["weight"] * 0.6 + fresh * 0.3 + (0.1 if e.get("cross_confirmed") else 0.0)
 
     for e in entries:
@@ -556,7 +596,7 @@ def main():
 
     cfg = load_config(args.config)
     sel = cfg.get("selection", {}) or {}
-    entries, errors = collect(cfg, dry_run=args.dry_run)
+    entries, errors, skipped = collect(cfg, dry_run=args.dry_run)
     kept, dropped = filter_entries(entries, sel)
     uniq = dedupe(kept, sel.get("dedupe_similarity", 0.75))
     picked, gaps = select(uniq, sel)
@@ -569,6 +609,11 @@ def main():
     }
     if errors:
         payload["source_errors"] = errors
+    if skipped:
+        payload["source_skipped"] = skipped
+    inferred = sorted({e.get("source_name") for e in picked if e.get("time_inferred")})
+    if inferred:
+        payload["time_inferred_sources"] = inferred
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
