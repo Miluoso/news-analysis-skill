@@ -189,6 +189,14 @@ def check_evidence_chain(problems):
             picked = sel.get("stats", {}).get("selected")
             if picked and len(sel.get("items", [])) != picked:
                 problems.append("当日 JSON 条目数与 stats.selected 不一致")
+    ach_script = os.path.join(ROOT, "scripts/ach_panel.py")
+    ach_doc = os.path.join(ROOT, "references/16-竞争性假设.md")
+    for path, label in ((ach_script, "ACH 脚本"), (ach_doc, "ACH 文档")):
+        if not os.path.exists(path):
+            problems.append(f"缺少{label}：{os.path.relpath(path, ROOT)}")
+    ach_dir = os.path.join(ROOT, "archive/ach")
+    if not os.path.isdir(ach_dir) or not any(f.endswith(".json") for f in os.listdir(ach_dir)):
+        problems.append("缺少 ACH 记录：archive/ach/*.json")
     if not os.path.exists(os.path.join(ROOT, "references/42-图表选型.md")):
         problems.append("缺少图表选型文档：references/42-图表选型.md")
 

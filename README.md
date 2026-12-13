@@ -85,7 +85,7 @@ python scripts/probe_sources.py --config config/sources.yaml
 |---|---|---|
 | 抓取 | `archive/daily/2026-12-12.json` | 751 条 → 过滤 435 → 去重 290 → 选 5；领域国际 1、财经 1、科技 1、国内 1、补位 1 |
 | 原始候选 | `archive/daily/2026-12-12.raw.json` | 去重后 290 条全文条目、分源分域计数，可逐条核对 |
-| 日报 | [archive/daily/2026-12-12.md](archive/daily/2026-12-12.md) | 1826 字，full 模式 5 条，四域齐全，校验 error 0 / warn 0 |
+| 日报 | [archive/daily/2026-12-12.md](archive/daily/2026-12-12.md) | 1889 字，full 模式 5 条，四域齐全，校验 error 0 / warn 0 |
 | 周报 | [archive/weekly/weekly-2026-W50.md](archive/weekly/weekly-2026-W50.md) | 1029 字，覆盖 1/7 天，置信度降级，校验通过 |
 | 月报 | [archive/monthly/monthly-2026-12.md](archive/monthly/monthly-2026-12.md) | 953 字，首期，覆盖 1/4 周，校验通过 |
 
@@ -99,6 +99,7 @@ python scripts/probe_sources.py --config config/sources.yaml
 | 分析 | 三层递进（日报数据层 → 周报趋势层 → 月报决策层），7 步或 8 步固定结构 | 报告文本 + 校验器 exit code |
 | 约束 | 15 条硬规则全部脚本化，规则改则脚本改 | `validate_report.py`、49 项测试 |
 | 证伪 | 概率入台账、到期回填、Brier/BSS 对三种基线记分 | `predictions.jsonl`、`score_forecasts.py` |
+| 反证 | 三条假设独立提出、只做证伪收敛；审稿人挑单一信源与无量化断言 | `ach_panel.py`、`archive/ach/` |
 
 创新点在三点：
 
