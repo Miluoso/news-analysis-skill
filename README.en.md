@@ -22,32 +22,33 @@ Point your agent's "install local skill" at the zip or at the cloned folder, the
 
 ## Validation
 
-Rules are not left to good intentions. `scripts/validate_report.py` turns the eight hard rules into executable checks and must run before a report is stored:
+Rules are not left to good intentions. `scripts/validate_report.py` turns the fifteen hard rules into executable checks and must run before a report is stored:
 
 ```bash
-python scripts/validate_report.py archive/daily/daily-2026-12-10.md --mode lite
+python scripts/validate_report.py archive/daily/2026-12-12.md --mode full
 ```
 
 It checks length limits, the seven steps and their order, both branches of a conditional forecast, evidence within 60 characters of any probability, maturity labels on weekly trends, all eight STEEPLED dimensions, traceability to story IDs, banned filler actions, indicator rows missing a source or threshold, emotional-framing notes, the monthly black swan and warning signals, scorecard-to-action consistency, and whether each probability carries an explicit interval (required for the ledger), and whether each chart has a reading note. Errors exit non-zero.
 
-Fifteen rules, each with an ID, live in section three of `SKILL.md`. A second script keeps the six artefacts in sync:
+Fifteen rules, each with an ID, live in section three of `SKILL.md`. `scripts/ach_panel.py` adds five hypothesis checks (A1–A5) and four reviewer checks (S1–S4). A second script keeps the six artefacts in sync and validates document links:
 
 ```bash
 python scripts/check_consistency.py
 ```
 
-It verifies that rule IDs match the validator, that every rule has a deliberate-break test, that the sample reports pass, that the README states the right rule count, that the package contains the required files, and that every script named in the docs exists. CI runs unit tests, report validation and this check on each push.
+It verifies that rule IDs match the validator, that every rule has a deliberate-break test, that the sample reports pass, that the README states the right rule count, that the package contains the required files, that every script and document path named in the docs exists, that no document cites an archive file that is missing, and that the link checker itself catches a deliberately broken reference. CI runs unit tests, report validation and this check on each push.
 
 ## Sources
 
 Check source health before fetching:
 
+The repository ships `config/sources.yaml` (16 sources, at least two independent sources per domain), so the skill works after install. To swap sources, edit that one file.
+
 ```bash
-cp config/sources.example.yaml config/sources.yaml
 python scripts/probe_sources.py --config config/sources.yaml
 ```
 
-2026-12-10 health check: 16/16 reachable, all four domains covered.
+2026-12-12 health check: 16/16 reachable (source health, not daily coverage).
 
 | Domain | Sources |
 |---|---|
@@ -72,23 +73,25 @@ Working instances: `hub.slarker.me`, `rsshub.ktachibana.party`, `rsshub.liumingy
 
 ## Run record
 
-2026-12-10, real RSS run; the reports in `archive/` are its output:
+2026-12-12, real RSS run; the reports in `archive/` are its output:
 
 | Stage | File | Data |
 |---|---|---|
-| Fetch | `archive/daily/2026-12-10.json` | 350 items → 50 after dedupe → 5 selected |
-| Daily | [archive/daily/2026-12-10.md](archive/daily/2026-12-10.md) | 1,599 chars, 3 stories, gaps declared, validation passed |
-| Weekly | [archive/weekly/weekly-2026-W50.md](archive/weekly/weekly-2026-W50.md) | 994 chars, 1/7 days covered, confidence downgraded, validation passed |
-| Monthly | [archive/monthly/monthly-2026-12.md](archive/monthly/monthly-2026-12.md) | 798 chars, first issue, 1/4 weeks covered, validation passed |
+| Fetch | `archive/daily/2026-12-12.json` | 751 items → 435 filtered → 290 after dedupe → 5 selected (international 1, finance 1, tech 1, domestic 1, filler 1) |
+| Raw candidates | `archive/daily/2026-12-12.raw.json` | all 290 deduped items with per-source and per-domain counts |
+| Daily | [archive/daily/2026-12-12.md](archive/daily/2026-12-12.md) | 1,866 chars, 5 stories, four domains covered, validation passed |
+| Hypotheses | [archive/ach/2026-12-12.md](archive/ach/2026-12-12.md) | 5 claims × 3 competing hypotheses, ACH matrix and skeptic review |
+| Weekly | [archive/weekly/weekly-2026-W50.md](archive/weekly/weekly-2026-W50.md) | 1,029 chars, 1/7 days covered, confidence downgraded, validation passed |
+| Monthly | [archive/monthly/monthly-2026-12.md](archive/monthly/monthly-2026-12.md) | 953 chars, first issue, 1/4 weeks covered, validation passed |
 
 ## Prediction ledger
 
 Every probability is appended to a JSONL ledger, resolved when due, and scored against a frozen baseline with the Brier score and BSS.
 
 ```bash
-python scripts/log_predictions.py archive/daily/2026-12-10.md
+python scripts/log_predictions.py archive/daily/2026-12-12.md
 python scripts/freeze_baseline.py
-python scripts/log_predictions.py --resolve P-2026-12-10-001 --outcome 1 --src "URL"
+python scripts/log_predictions.py --resolve P-2026-12-12-001 --outcome 1 --src "URL"
 python scripts/score_forecasts.py
 python scripts/make_calibration.py
 python scripts/validate_ledger.py

@@ -3,7 +3,7 @@
 # 字段：id 标识 / name 展示名 / type 类型 / lang 语种 / domain 领域
 #       url 主地址 / fallbacks 备用地址（按序尝试）/ paid 付费墙 / weight 权重
 #
-# 镜像实例（RSSHub 公共节点，2026-12-10 实测可用）：
+# 镜像实例（RSSHub 公共节点，2026-12-12 实测可用）：
 #   hub.slarker.me · rsshub.ktachibana.party · rsshub.liumingye.cn
 
 defaults:

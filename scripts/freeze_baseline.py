@@ -3,7 +3,7 @@
 """冻结基线：只用预测作出之前的历史窗口算气候态概率 q，写入 baselines.json。
 
     python scripts/freeze_baseline.py --ledger archive/predictions/predictions.jsonl
-    python scripts/freeze_baseline.py --from 2026-11-10 --to 2026-12-10
+    python scripts/freeze_baseline.py --from <开始日期> --to <冻结日>
 
 为什么要单独一个脚本：基线若用评估集自己算，就是 look-ahead；
 所以基线只能从「截止日之前已回填」的记录里算，并把窗口与规则写进文件。

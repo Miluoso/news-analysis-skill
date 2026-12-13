@@ -79,6 +79,7 @@ python scripts/score_forecasts.py
 | `references/10-日报.md` | 7 步、整体评估、职业影响 |
 | `references/12-深度内参.md` | deep 档：八步框架、板块分组、大盘总结 |
 | `references/14-预测台账.md` | 台账字段、Brier/BSS 口径、红线 |
+| `references/16-竞争性假设.md` | 三假设独立提出、证伪收敛、审稿人 |
 | `references/20-周报.md` | 信号汇总、趋势深度、二阶后果、机会、下周指标 |
 | `references/30-月报.md` | 三表、四档情景、行业排行 |
 | `references/40-可视化.md` | 五张图的字段与配色 |
@@ -96,5 +97,5 @@ python scripts/score_forecasts.py
 | `scripts/probe_sources.py` | 更换网络或抓取异常时先体检信息源 |
 | `scripts/fetch_news.py` / `make_charts.py` | 抓取 / 出图 |
 
-真实运行记录：`archive/` 里有 2026-12-10 的日报、周报、月报各一份（真实抓取，覆盖不足处已声明）。安装：整个目录（含 
+真实运行记录：`archive/` 里有 2026-12-12 的日报、周报、月报各一份，另有同日竞争性假设记录（真实抓取，覆盖不足处已声明）。安装：整个目录（含 
 eferences/、scripts/）放进 skills 目录即可；仓库 dist/news-analysis-skill.zip 是打包好的同一份。

@@ -26,9 +26,10 @@ python scripts/package_skill.py     # 生成 dist/news-analysis-skill.zip
 
 需要自动抓取就先配源，再挂 cron（日报 08:00、周报周一 09:00、月报每月 1 日 10:00）：
 
-```bash
 仓库自带 `config/sources.yaml`（16 源，四域各至少 2 个独立来源），安装即用；要换源再改这一份。
-python scripts/fetch_news.py --config config/sources.yaml --out archive/daily/2026-12-10.json
+
+```bash
+python scripts/fetch_news.py --config config/sources.yaml --out archive/daily/2026-12-12.json
 python scripts/make_charts.py --data examples/chart-data.example.json --out charts/
 ```
 
@@ -37,7 +38,7 @@ python scripts/make_charts.py --data examples/chart-data.example.json --out char
 `scripts/validate_report.py` 将十五条硬规则实现为可执行检查，报告定稿前运行：
 
 ```bash
-python scripts/validate_report.py archive/daily/daily-2026-12-10.md --mode lite
+python scripts/validate_report.py archive/daily/2026-12-12.md --mode full
 ```
 
 检查项：字数上限、7 步完整性与顺序、条件化预测的两条分支、概率词 60 字内的依据、周报趋势成熟度标注、STEEPLED 八维、趋势与编号的可追溯性、空动作词、关注指标的来源与阈值、情绪提示、概率是否给出区间（无区间无法记账）、月报四档情景与预警、评分卡与处置一致性、图表读图结论。存在 error 时退出码为 1。
@@ -79,7 +80,7 @@ python scripts/probe_sources.py --config config/sources.yaml
 
 ## 运行记录
 
-2026-12-10 以真实 RSS 完成三层链路运行，仓库中的当次报告即产物：
+2026-12-12 以真实 RSS 完成三层链路运行，仓库中的当次报告即产物：
 
 | 环节 | 文件 | 数据 |
 |---|---|---|
@@ -118,9 +119,9 @@ python scripts/probe_sources.py --config config/sources.yaml
 报告里的概率被抽成 append-only 的 JSONL 记录，事后回填，用 Brier 与 BSS 检验判断是否优于冻结基线。
 
 ```bash
-python scripts/log_predictions.py archive/daily/2026-12-10.md     # 记账
+python scripts/log_predictions.py archive/daily/2026-12-12.md     # 记账
 python scripts/freeze_baseline.py                                # 冻结基线
-python scripts/log_predictions.py --resolve P-2026-12-10-001 --outcome 1 --src "URL"
+python scripts/log_predictions.py --resolve P-2026-12-12-001 --outcome 1 --src "URL"
 python scripts/score_forecasts.py                                # BS / BSS / 分解 / CI
 python scripts/make_calibration.py                               # 校准图
 python scripts/validate_ledger.py                                # 台账体检
@@ -136,7 +137,7 @@ JSONL 为唯一事实来源，CSV 为导出视图（`--export-csv`）。记分�
 python scripts/check_consistency.py
 ```
 
-核对项：SKILL.md 规则表与校验器编号、每条规则的破坏性测试、三份样例的校验结果、README 标注的规则条数、安装包必需文件、文档引用的脚本路径。CI 在每次推送时运行单元测试、报告校验与该项检查。
+核对项：SKILL.md 规则表与校验器编号、每条规则的破坏性测试、三份样例的校验结果、README 标注的规则条数、安装包必需文件、文档引用的脚本与参考文档路径、文档引用的存档是否存在、运行记录数字与存档是否一致、链接检查本身是否有效（故意写坏引用确认能抓到）。CI 在每次推送时运行单元测试、报告校验与该项检查。
 
 ## 日报
 

@@ -6,7 +6,7 @@
 落盘成 JSON 供 Agent 写日报。不做任何分析、不做任何判断。
 
 用法：
-    python scripts/fetch_news.py --config config/sources.yaml --out archive/daily/2026-12-10.json
+    python scripts/fetch_news.py --config config/sources.yaml --out archive/daily/<YYYY-MM-DD>.json
     python scripts/fetch_news.py --config config/sources.yaml --out out.json --dry-run   # 只跑本地样例
 
 合规（见 references/00-数据采集与存档.md）：

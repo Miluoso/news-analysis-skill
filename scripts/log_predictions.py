@@ -3,10 +3,10 @@
 """预测台账：把报告里的概率预测写成 append-only JSONL，供回测与记分。
 
 用法：
-    python scripts/log_predictions.py archive/daily/2026-12-10.md
+    python scripts/log_predictions.py archive/daily/<YYYY-MM-DD>.md
     python scripts/log_predictions.py archive/daily/*.md
     python scripts/log_predictions.py --list
-    python scripts/log_predictions.py --resolve P-2026-12-10-001 --outcome 1 --src "https://…"
+    python scripts/log_predictions.py --resolve P-<YYYY-MM-DD>-001 --outcome 1 --src "https://…"
 
 字段（见 references/14-预测台账.md）：
     id / made_at / text / event_def / p / p_band / basis / horizon /

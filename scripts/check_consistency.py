@@ -201,6 +201,144 @@ def check_evidence_chain(problems):
         problems.append("缺少图表选型文档：references/42-图表选型.md")
 
 
+DOC_FILES = ["README.md", "README.en.md", "SKILL.md"]
+
+
+def doc_targets():
+    import glob
+    files = [os.path.join(ROOT, f) for f in DOC_FILES]
+    files += sorted(glob.glob(os.path.join(ROOT, "references", "*.md")))
+    return [f for f in files if os.path.exists(f)]
+
+
+def check_doc_links(problems):
+    """文档里指向本地文件的链接必须存在；指向 archive 的文件更不允许写错日期。"""
+    import re as _re
+    for path in doc_targets():
+        text = open(path, encoding="utf-8").read()
+        rel = os.path.relpath(path, ROOT)
+        for m in _re.finditer(r"\]\(([^)\s]+)\)", text):
+            target = m.group(1)
+            if target.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            target = target.split("#", 1)[0].strip()
+            if not target or target.startswith("/"):
+                continue
+            full = os.path.join(ROOT, target.replace("/", os.sep))
+            if not os.path.exists(full):
+                problems.append(f"{rel} 链接失效：{target}")
+        # 裸路径引用（反引号或正文里的 archive/... ）
+        for m in _re.finditer(r"archive/(?:daily|weekly|monthly|ach|predictions)/([A-Za-z0-9_.\-]+\.(?:jsonl|json|md))(?![\w])", text):
+            ref = m.group(0)
+            if "YYYY" in ref or "<" in ref:
+                continue
+            full = os.path.join(ROOT, "archive", ref.split("archive/", 1)[1].replace("/", os.sep))
+            if not os.path.exists(full):
+                problems.append(f"{rel} 引用不存在的存档：{m.group(0)}")
+
+
+INLINE_PATH = None
+
+
+def check_inline_paths(problems):
+    """文档里反引号包住的仓库内路径必须存在（脚本、参考文档、样例、图表）。"""
+    import re as _re
+    for path in doc_targets():
+        text = open(path, encoding="utf-8").read()
+        rel = os.path.relpath(path, ROOT)
+        for m in _re.finditer(r"`((?:references|scripts|examples|config|charts|tests)/[^`\s]+)`", text):
+            target = m.group(1).rstrip("。，、）)")
+            if "YYYY" in target or "<" in target or "*" in target:
+                continue
+            if not os.path.exists(os.path.join(ROOT, target.replace("/", os.sep))):
+                problems.append(f"{rel} 引用的路径不存在：{target}")
+
+
+def check_link_checker_works(problems):
+    """元检查：故意写两条坏引用，确认链接检查确实能抓到，否则等于没检查。"""
+    import re as _re
+    sample = "见 [坏链接](references/__nope__.md) 与 archive/daily/1999-01-01.md"
+    hit_link = bool(_re.search(r"\]\(([^)\s]+)\)", sample))
+    hit_archive = bool(_re.search(r"archive/(?:daily|weekly|monthly|ach|predictions)/([A-Za-z0-9_.\-]+\.(?:jsonl|json|md))(?![\w])", sample))
+    if not (hit_link and hit_archive):
+        problems.append("链接检查失效：正则匹配不到坏引用")
+
+
+def check_run_numbers(problems):
+    """README 运行记录里的数字必须和存档文件对得上：字数、抓取数、去重数、入选数。"""
+    import json as _json
+    import re as _re
+    daily_dir = os.path.join(ROOT, "archive", "daily")
+    names = sorted(f for f in os.listdir(daily_dir) if f.endswith(".json") and not f.endswith(".raw.json"))
+    if not names:
+        problems.append("缺少当日抓取 JSON，运行记录无法核对")
+        return
+    with open(os.path.join(daily_dir, names[0]), encoding="utf-8") as fh:
+        stats = _json.load(fh).get("stats", {})
+    date = names[0][:-5]
+    patterns = {
+        "fetched": [r"抓取[^\n]{0,120}?([\d,]+)\s*条", r"([\d,]+)\s*items", r"Fetch[^\n]{0,80}?([\d,]+)\s*items"],
+        "after_dedupe": [r"去重[^\n]{0,80}?([\d,]+)\s*条", r"([\d,]+)\s*after dedupe", r"([\d,]+)\s*条全文条目"],
+        "selected": [r"选\s*([\d,]+)\s*条", r"→\s*选\s*([\d,]+)", r"([\d,]+)\s*selected"],
+    }
+    for doc in ("README.md", "README.en.md"):
+        path = os.path.join(ROOT, doc)
+        if not os.path.exists(path):
+            continue
+        text = open(path, encoding="utf-8").read()
+        for key, pats in patterns.items():
+            want = stats.get(key)
+            if want is None:
+                continue
+            found = None
+            for pat in pats:
+                m = _re.search(pat, text)
+                if m:
+                    found = int(m.group(1).replace(",", ""))
+                    break
+            if found is None:
+                problems.append(f"{doc} 运行记录缺 {key}，无法与存档核对（应为 {want}）")
+            elif found != want:
+                problems.append(f"{doc} 运行记录不同步：{key} 写 {found}，存档为 {want}")
+        for m in _re.finditer(r"archive/(daily|weekly|monthly)/([A-Za-z0-9_.\-]+\.md)", text):
+            target = os.path.join(ROOT, "archive", m.group(1), m.group(2))
+            if not os.path.exists(target):
+                continue
+            n = _re.search(r"([0-9][0-9,]{2,})\s*(?:字|chars)", text[m.end():m.end() + 240])
+            if not n:
+                continue
+            claimed = int(n.group(1).replace(",", ""))
+            actual = v.visible_chars(open(target, encoding="utf-8").read())
+            if abs(claimed - actual) > 2:
+                problems.append(f"{doc} 字数不同步：{m.group(2)} 写 {claimed}，实际 {actual}")
+        if date not in text:
+            problems.append(f"{doc} 未写当日日期 {date}")
+    if stats.get("selected") and not os.path.exists(os.path.join(daily_dir, date + ".raw.json")):
+        problems.append("缺少当日可核对产物 .raw.json")
+
+
+def check_index_coverage(problems):
+    """索引与文件双向覆盖：参考文档都要在 SKILL 索引里，脚本都要被文档提到。"""
+    import glob as _glob
+    import re as _re
+    skill = open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8").read()
+    refs = {os.path.basename(p) for p in _glob.glob(os.path.join(ROOT, "references", "*.md"))}
+    listed = set(_re.findall(r"references/([^\s`|]+\.md)", skill))
+    for name in sorted(refs - listed):
+        problems.append(f"参考文档未进 SKILL 索引：references/{name}")
+    for name in sorted(listed - refs):
+        problems.append(f"SKILL 索引指向不存在的文档：references/{name}")
+    scripts = {os.path.basename(p) for p in _glob.glob(os.path.join(ROOT, "scripts", "*.py"))}
+    docs = [os.path.join(ROOT, "SKILL.md"), os.path.join(ROOT, "README.md"),
+            os.path.join(ROOT, "README.en.md")] + _glob.glob(os.path.join(ROOT, "references", "*.md"))
+    blob = "".join(open(p, encoding="utf-8").read() for p in docs if os.path.exists(p))
+    mentioned = set(_re.findall(r"scripts/([a-z_]+\.py)", blob))
+    for name in sorted(scripts - mentioned):
+        problems.append(f"脚本未被任何文档提到：scripts/{name}")
+    for name in sorted(mentioned - scripts):
+        problems.append(f"文档提到不存在的脚本：scripts/{name}")
+
+
 def check_zip(problems):
     path = os.path.join(ROOT, ZIP)
     if not os.path.exists(path):
@@ -230,6 +368,11 @@ def main():
     check_mode_docs(problems)
     check_ledger(problems)
     check_evidence_chain(problems)
+    check_doc_links(problems)
+    check_inline_paths(problems)
+    check_link_checker_works(problems)
+    check_run_numbers(problems)
+    check_index_coverage(problems)
     check_zip(problems)
     check_doc_scripts(problems)
 

@@ -6,7 +6,7 @@
 CI 跑同一个脚本，另外还有一组“故意破坏”测试，确保每条规则真的能抓到问题。
 
 用法：
-    python scripts/validate_report.py archive/daily/daily-2026-12-10.md
+    python scripts/validate_report.py archive/daily/<YYYY-MM-DD>.md
     python scripts/validate_report.py examples/*.md --json
     python scripts/validate_report.py --kind daily --mode full report.md
 
