@@ -29,6 +29,12 @@ jobs:
       - name: 记分冒烟（无已回填时只输出计数）
         run: python scripts/score_forecasts.py || true
 
+      - name: 竞争性假设与审稿（取最新一日的记录）
+        run: |
+          CLAIMS=$(ls archive/ach/*.json | sort | tail -1)
+          DATE=$(basename "$CLAIMS" .json)
+          python scripts/ach_panel.py --claims "$CLAIMS" --report "archive/daily/$DATE.md" --raw "archive/daily/$DATE.raw.json"
+
       - name: 交叉一致性（规则 ↔ 校验器 ↔ 测试 ↔ 文档 ↔ 样例 ↔ 安装包 ↔ 台账）
         run: python scripts/check_consistency.py
 
