@@ -1,8 +1,8 @@
 {
-  "checked_at": "2026-12-13T11:44:13+00:00",
+  "checked_at": "2026-12-20T00:23:35+00:00",
   "config": "C:\\Users\\guo20\\lobsterai\\project\\news-analysis-skill\\config\\sources.yaml",
   "total": 16,
-  "ok": 16,
+  "ok": 15,
   "domains_ok": [
     "domestic",
     "finance",
@@ -16,9 +16,9 @@
       "name": "BBC News",
       "url": "https://hub.slarker.me/bbc/world",
       "ok": true,
-      "count": 28,
-      "newest": "2026-12-13 10:38",
-      "age_hours": 1.1
+      "count": 22,
+      "newest": "2026-12-19 23:05",
+      "age_hours": 1.3
     },
     {
       "id": "reuters",
@@ -27,18 +27,19 @@
       "url": "https://hub.slarker.me/reuters/world",
       "ok": true,
       "count": 20,
-      "newest": "2026-12-13 02:42",
-      "age_hours": 9.0
+      "newest": "2026-12-19 02:15",
+      "age_hours": 22.1
     },
     {
       "id": "nyt-cn",
       "domain": "international",
       "name": "纽约时报中文网",
       "url": "https://hub.slarker.me/nytimes/world",
+      "via": "https://rsshub.ktachibana.party/nytimes/world",
       "ok": true,
       "count": 10,
-      "newest": "2026-12-11 04:33",
-      "age_hours": 55.2
+      "newest": "2026-12-19 01:08",
+      "age_hours": 23.2
     },
     {
       "id": "france24",
@@ -47,8 +48,8 @@
       "url": "https://www.france24.com/en/rss",
       "ok": true,
       "count": 24,
-      "newest": "2026-12-13 11:15",
-      "age_hours": 0.5
+      "newest": "2026-12-19 21:17",
+      "age_hours": 3.1
     },
     {
       "id": "cgtn",
@@ -57,8 +58,8 @@
       "url": "https://www.cgtn.com/subscribe/rss/section/world.xml",
       "ok": true,
       "count": 50,
-      "newest": "2026-12-13 02:18",
-      "age_hours": 9.4
+      "newest": "2026-12-19 01:00",
+      "age_hours": 23.4
     },
     {
       "id": "globaltimes",
@@ -68,30 +69,28 @@
       "ok": true,
       "count": 50,
       "newest": "2026-12-10 00:00",
-      "age_hours": 83.7,
-      "warn": "最新一条已 3 天前，疑似停更"
+      "age_hours": 240.4,
+      "warn": "最新一条已 10 天前，疑似停更"
     },
     {
       "id": "caixin",
       "domain": "finance",
       "name": "财新网",
       "url": "https://hub.slarker.me/caixin/latest",
-      "via": "https://rsshub.ktachibana.party/caixin/latest",
       "ok": true,
       "count": 18,
-      "newest": "2026-12-13 10:57",
-      "age_hours": 0.8
+      "newest": "2026-12-19 23:30",
+      "age_hours": 0.9
     },
     {
       "id": "cls",
       "domain": "finance",
       "name": "财联社电报",
       "url": "https://hub.slarker.me/cls/telegraph",
-      "via": "https://rsshub.liumingye.cn/cls/telegraph",
       "ok": true,
       "count": 20,
-      "newest": "2026-12-13 11:29",
-      "age_hours": 0.2
+      "newest": "2026-12-20 00:14",
+      "age_hours": 0.1
     },
     {
       "id": "wallstreetcn",
@@ -100,8 +99,8 @@
       "url": "https://dedicated.wallstreetcn.com/rss.xml",
       "ok": true,
       "count": 55,
-      "newest": "2026-12-13 19:09",
-      "age_hours": 0.6
+      "newest": "2026-12-19 19:48",
+      "age_hours": 12.6
     },
     {
       "id": "eastmoney",
@@ -109,9 +108,9 @@
       "name": "东方财富",
       "url": "http://rss.eastmoney.com/rss_partener.xml",
       "ok": true,
-      "count": 90,
-      "newest": "2026-12-13 19:30",
-      "age_hours": 0.2
+      "count": 94,
+      "newest": "2026-12-20 07:48",
+      "age_hours": 0.6
     },
     {
       "id": "techcrunch",
@@ -120,8 +119,8 @@
       "url": "https://techcrunch.com/feed/",
       "ok": true,
       "count": 20,
-      "newest": "2026-12-12 22:10",
-      "age_hours": 13.6
+      "newest": "2026-12-19 21:26",
+      "age_hours": 2.9
     },
     {
       "id": "tmtpost",
@@ -130,8 +129,8 @@
       "url": "https://www.tmtpost.com/rss.xml",
       "ok": true,
       "count": 16,
-      "newest": "2026-12-13 18:00",
-      "age_hours": 1.7
+      "newest": "2026-12-19 21:32",
+      "age_hours": 10.8
     },
     {
       "id": "verge",
@@ -140,8 +139,8 @@
       "url": "https://www.theverge.com/rss/index.xml",
       "ok": true,
       "count": 10,
-      "newest": "2026-12-12 14:13",
-      "age_hours": 16.5
+      "newest": "2026-12-19 19:06",
+      "age_hours": 0.3
     },
     {
       "id": "chinanews",
@@ -150,8 +149,8 @@
       "url": "https://www.chinanews.com.cn/rss/scroll-news.xml",
       "ok": true,
       "count": 30,
-      "newest": "2026-12-13 19:39",
-      "age_hours": 0.1
+      "newest": "2026-12-20 08:11",
+      "age_hours": 0.2
     },
     {
       "id": "xinhua-politics",
@@ -167,10 +166,8 @@
       "domain": "domestic",
       "name": "界面新闻",
       "url": "https://a.jiemian.com/index.php?m=article&a=rss",
-      "ok": true,
-      "count": 30,
-      "newest": "2026-12-13 19:12",
-      "age_hours": 0.5
+      "ok": false,
+      "reason": "URLError: <urlopen error _ssl.c:989: The handshake operation"
     }
   ]
 }
