@@ -102,7 +102,7 @@ python scripts/probe_sources.py --config config/sources.yaml
 |---|---|---|
 | 采集 | 16 源、镜像回退、URL 日期过滤、相似去重、相关性打分 | 当日 JSON + `.raw.json`（去重后全量条目） |
 | 分析 | 三层递进（日报数据层 → 周报趋势层 → 月报决策层），7 步或 8 步固定结构 | 报告文本 + 校验器 exit code |
-| 约束 | 15 条硬规则全部脚本化，规则改则脚本改 | `validate_report.py`、49 项测试 |
+| 约束 | 15 条硬规则全部脚本化，规则改则脚本改 | `validate_report.py`、84 项测试 |
 | 证伪 | 概率入台账、到期回填、Brier/BSS 对三种基线记分 | `predictions.jsonl`、`score_forecasts.py` |
 | 反证 | 三条假设独立提出、只做证伪收敛；审稿人挑单一信源与无量化断言 | `ach_panel.py`、`archive/ach/` |
 
