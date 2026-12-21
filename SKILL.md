@@ -2,7 +2,7 @@
 name: news-analysis
 description: 新闻分析：日报（当日新闻逐条拆解）、周报（信号对账 + STEEPLED 八维 + ACH + 二阶后果）、月报（趋势三表 + 四档情景 + 行业前景排行），含职业影响。当用户要求"今日日报 / 本周周报 / 本月月报 / 分析这条新闻 / 趋势预测 / 对我的职业有什么影响 / 行业前景"时使用。
 license: MIT
-version: 0.5.0
+version: 0.6.0
 ---
 
 # 新闻分析
@@ -68,7 +68,7 @@ python scripts/score_forecasts.py
 
 ## 四、交付后
 
-- 图表：周报 2 张（趋势轨迹、评分卡），月报 2–3 张（雷达、行业走势、情景概率）。命令：`python scripts/make_charts.py --data <json> --out charts/`，每张图下面写一句读图结论。
+- 图表：周报 2 张（趋势轨迹、评分卡），月报 2–3 张（雷达、行业走势、情景概率），预测台账 1 张（可靠度曲线 + Brier 三项分解，`python scripts/make_calibration.py`）。命令：`python scripts/make_charts.py --data <json> --out charts/`，每张图下面写一句读图结论。
 - 用户反馈某条判断错了，改 `archive/` 里的原文件并注明修改原因，不要只在对话里改口。
 
 ## 五、文件索引
@@ -92,7 +92,7 @@ python scripts/score_forecasts.py
 | `scripts/freeze_baseline.py` | 冻结气候态基线 |
 | `scripts/score_forecasts.py` | BS / BSS / 分解 / bootstrap CI / 三种基线 |
 | `scripts/score_brier.py` | 同一算法的简版入口：BS / 命中率 / 区分度 / 分箱 |
-| `scripts/make_calibration.py` | 校准图 SVG |
+| `scripts/make_calibration.py` | 校准图 SVG（可靠度曲线 + Brier 三项分解，含空态与方法演示水印） |
 | `scripts/validate_ledger.py` | 台账字段与时间顺序校验 |
 | `scripts/probe_sources.py` | 更换网络或抓取异常时先体检信息源 |
 | `scripts/fetch_news.py` / `make_charts.py` | 抓取 / 出图 |

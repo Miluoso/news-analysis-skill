@@ -33,6 +33,30 @@ def brier(pairs):
     return sum((p - y) ** 2 for p, y in pairs) / len(pairs)
 
 
+def skill_score(bs, bs_reference):
+    """BSS = 1 - BS / BS_ref。同一组预测换基线，正负号可以翻转。"""
+    return 1 - bs / bs_reference if bs_reference else None
+
+
+def bootstrap_bss(triples, b=2000, seed=11):
+    """对 (p, y, baseline) 重抽样，给出 BSS 的 95% 区间；基线随样本一起冻结。"""
+    rnd = random.Random(seed)
+    n = len(triples)
+    stats = []
+    for _ in range(b):
+        sample = [triples[rnd.randrange(n)] for _ in range(n)]
+        bs = sum((p - y) ** 2 for p, y, _ in sample) / n
+        ref = sum((base - y) ** 2 for _, y, base in sample) / n
+        value = skill_score(bs, ref)
+        if value is not None:
+            stats.append(value)
+    if not stats:
+        return [None, None]
+    stats.sort()
+    return [round(stats[int(0.025 * len(stats))], 4),
+            round(stats[int(0.975 * len(stats)) - 1], 4)]
+
+
 def bootstrap_ci(pairs, b=2000, seed=7):
     rnd = random.Random(seed)
     n = len(pairs)
@@ -90,6 +114,7 @@ def report(rows, boot=2000):
     climate = brier([(float(r.get("baseline") or 0.5), int(r["outcome"])) for r in done])
     rule = brier([(rule_prob(r), int(r["outcome"])) for r in done])
     lo, hi = bootstrap_ci(pairs, boot)
+    triples = [(float(r["p"]), int(r["outcome"]), float(r.get("baseline") or 0.5)) for r in done]
     dec = decomposition(pairs)
     base_rate = sum(y for _, y in pairs) / len(pairs)
     pos = [p for p, y in pairs if y == 1]
@@ -97,11 +122,12 @@ def report(rows, boot=2000):
     out.update({
         "bs": round(bs, 4),
         "bs_baseline": round(climate, 4),
-        "bss": round(1 - bs / climate, 4) if climate else None,
+        "bss": round(skill_score(bs, climate), 4) if climate else None,
+        "bss_ci95": bootstrap_bss(triples, boot),
         "baselines": {
-            "fixed_0.5": {"bs": round(fixed, 4), "bss": round(1 - bs / fixed, 4) if fixed else None},
-            "climate": {"bs": round(climate, 4), "bss": round(1 - bs / climate, 4) if climate else None},
-            "mechanical_rule": {"bs": round(rule, 4), "bss": round(1 - bs / rule, 4) if rule else None},
+            "fixed_0.5": {"bs": round(fixed, 4), "bss": round(skill_score(bs, fixed), 4) if fixed else None},
+            "climate": {"bs": round(climate, 4), "bss": round(skill_score(bs, climate), 4) if climate else None},
+            "mechanical_rule": {"bs": round(rule, 4), "bss": round(skill_score(bs, rule), 4) if rule else None},
         },
         "base_rate": round(base_rate, 4),
         "hit_rate": round(sum(1 for p, y in pairs if (p >= 0.5) == (y == 1)) / len(pairs), 4),
@@ -141,6 +167,7 @@ def main():
         print("尚无已回填预测，Brier 无法计算。")
         return 0
     print(f"BS {s['bs']}  95%CI [{s['ci95'][0]}, {s['ci95'][1]}]  基准率 {s['base_rate']}")
+    print(f"BSS（对冻结基线）{s['bss']}  95%CI {s['bss_ci95']}")
     for name, b in s["baselines"].items():
         print(f"  对 {name:<16} BS {b['bs']:<7} BSS {b['bss']}")
     print(f"命中率 {s['hit_rate']}  区分度 {s['discrimination']}")

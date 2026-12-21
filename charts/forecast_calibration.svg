@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520" role="img" aria-label="预测可靠度图与 Brier 分解">
+<rect width="900" height="520" fill="#FCFBF8"/>
+<text x="64" y="40" font-family="'Source Han Serif SC','Noto Serif CJK SC','Songti SC','STSong',Georgia,serif" font-size="19" fill="#17181A">可靠度：预测概率与实际发生率</text>
+<text x="594" y="40" font-family="'Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" font-size="13" fill="#4A6480">Brier 三项分解</text>
+<line x1="64" y1="406" x2="524" y2="406" stroke="#7A786F" stroke-width="1"/>
+<line x1="64" y1="406" x2="64" y2="84" stroke="#7A786F" stroke-width="1"/>
+<line x1="64" y1="406" x2="524" y2="84" stroke="#7A786F" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="64" y="426" text-anchor="middle" font-size="11" font-family="'Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" fill="#7A786F">0%</text>
+<text x="54" y="410" text-anchor="end" font-size="11" font-family="'Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" fill="#7A786F">0%</text>
+<text x="179.0" y="426" text-anchor="middle" font-size="11" font-family="'Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" fill="#7A786F">25%</text>
+<text x="54" y="329.5" text-anchor="end" font-size="11" font-family="'Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" fill="#7A786F">25%</text>
+<text x="294.0" y="426" text-anchor="middle" font-size="11" font-family="'Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" fill="#7A786F">50%</text>
+<text x="54" y="249.0" text-anchor="end" font-size="11" font-family="'Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" fill="#7A786F">50%</text>
+<text x="409.0" y="426" text-anchor="middle" font-size="11" font-family="'Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" fill="#7A786F">75%</text>
+<text x="54" y="168.5" text-anchor="end" font-size="11" font-family="'Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" fill="#7A786F">75%</text>
+<text x="524.0" y="426" text-anchor="middle" font-size="11" font-family="'Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" fill="#7A786F">100%</text>
+<text x="54" y="88.0" text-anchor="end" font-size="11" font-family="'Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" fill="#7A786F">100%</text>
+<text x="294.0" y="444" text-anchor="middle" font-size="11" font-family="'Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" fill="#7A786F">预测概率</text>
+<text x="294.0" y="228.89999999999998" text-anchor="middle" font-size="13" font-family="'Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" fill="#A45B3C">尚无已回填预测：只画坐标与口径，不画点、不报数</text>
+<text x="594" y="72" font-family="'Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#17181A">可靠性 rel</text>
+<rect x="594" y="80" width="190" height="10" fill="none" stroke="#7A786F" stroke-width="0.8"/>
+<text x="594" y="108" font-family="'Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#4A6480">— · 越小越好</text>
+<text x="594" y="134" font-family="'Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#17181A">分辨度 res</text>
+<rect x="594" y="142" width="190" height="10" fill="none" stroke="#7A786F" stroke-width="0.8"/>
+<text x="594" y="170" font-family="'Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#4A6480">— · 越大越好</text>
+<text x="594" y="196" font-family="'Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#17181A">不确定性 unc</text>
+<rect x="594" y="204" width="190" height="10" fill="none" stroke="#7A786F" stroke-width="0.8"/>
+<text x="594" y="232" font-family="'Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" font-size="11" fill="#4A6480">— · 由基准率决定</text>
+<text x="64" y="504" font-size="11" font-family="'Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" fill="#4A6480">BS —  95%CI [—, —]  BSS — 95%CI [—, —]  N=0</text>
+<text x="836" y="504" text-anchor="end" font-size="12" font-family="'Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" fill="#A45B3C">方法演示 · 样本不足（N&lt;100）</text>
+</svg>

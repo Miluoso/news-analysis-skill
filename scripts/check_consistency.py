@@ -381,9 +381,15 @@ def check_archive_layout(problems):
     chart_data = os.path.join(ROOT, "archive", "charts", date + ".json")
     if not os.path.exists(chart_data):
         problems.append(f"缺少当日图表数据：archive/charts/{date}.json")
-    charts = _glob.glob(os.path.join(ROOT, "charts", "*.svg"))
-    if len(charts) != 5:
-        problems.append(f"charts/ 应有 5 张图，实际 {len(charts)} 张")
+    charts = {os.path.basename(p) for p in _glob.glob(os.path.join(ROOT, "charts", "*.svg"))}
+    expected_charts = {"weekly_trend.svg", "weekly_scorecard.svg", "monthly_radar.svg",
+                       "monthly_industry.svg", "monthly_scenario.svg", "forecast_calibration.svg"}
+    missing = sorted(expected_charts - charts)
+    extra = sorted(charts - expected_charts)
+    if missing:
+        problems.append(f"charts/ 缺图：{missing}")
+    if extra:
+        problems.append(f"charts/ 有多余文件：{extra}")
 
 
 def check_ledger_sync(problems):
@@ -451,6 +457,25 @@ def check_health_and_claims(problems):
         payload = _json.load(open(os.path.join(chart_data, dates[-1]), encoding="utf-8"))
         if f == "weekly_trend.svg" and len(payload["weekly"]["weeks"]) < 3 and "样本不足" not in svg:
             problems.append("weekly_trend.svg 数据点不足 3 期却没标样本不足")
+    cal = os.path.join(ROOT, "charts", "forecast_calibration.svg")
+    ledger = os.path.join(ROOT, "archive", "predictions", "predictions.jsonl")
+    if os.path.exists(cal) and os.path.exists(ledger):
+        resolved = 0
+        with open(ledger, encoding="utf-8-sig") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    if _json.loads(line).get("outcome") is not None:
+                        resolved += 1
+                except _json.JSONDecodeError:
+                    continue
+        svg = open(cal, encoding="utf-8").read()
+        if resolved < 100 and "方法演示" not in svg:
+            problems.append("forecast_calibration.svg 回填不足 100 条却没标方法演示")
+        if resolved == 0 and "<circle" in svg:
+            problems.append("forecast_calibration.svg 尚无回填却画了点")
 
 
 def check_zip(problems):

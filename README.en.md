@@ -22,7 +22,7 @@ Point your agent's "install local skill" at the zip or at the cloned folder, the
 
 ## Validation
 
-Rules are not left to good intentions. `scripts/validate_report.py` turns the fifteen hard rules into executable checks (84 offline tests) and must run before a report is stored:
+Rules are not left to good intentions. `scripts/validate_report.py` turns the fifteen hard rules into executable checks (92 offline tests) and must run before a report is stored:
 
 ```bash
 python scripts/validate_report.py archive/daily/2026-12-12.md --mode full
@@ -99,7 +99,9 @@ python scripts/make_calibration.py
 python scripts/validate_ledger.py
 ```
 
-Records carry the point probability, the original band, evidence type, horizon, a frozen resolution deadline, the outcome and its source. JSONL is the single source of truth and CSV is an export view (`--export-csv`). Two entry points share one engine: `score_forecasts.py` reports BS, the uncertainty/reliability/resolution decomposition, a bootstrap 95% interval, per-horizon and per-evidence groups, and BSS against three references (fixed 0.5, climate, mechanical rule); `score_brier.py` reports BS, hit rate, discrimination and reliability bins. Below 100 resolutions the output is labelled a method demonstration. See [references/14-预测台账.md](references/14-预测台账.md).
+Records carry the point probability, the original band, evidence type, horizon, a frozen resolution deadline, the outcome and its source. JSONL is the single source of truth and CSV is an export view (`--export-csv`). Two entry points share one engine: `score_forecasts.py` reports BS, the uncertainty/reliability/resolution decomposition, bootstrap 95% intervals for both BS and BSS, per-horizon and per-evidence groups, and BSS against three references (fixed 0.5, climate, mechanical rule); `score_brier.py` reports BS, hit rate, discrimination and reliability bins. Below 100 resolutions the output is labelled a method demonstration.
+
+This layer is a standalone data-science practice: probabilities are frozen with their baseline and deadline when logged, then scored on resolution with Brier, BSS, the three-term decomposition, bootstrap intervals and a reliability curve. The scoring path does not depend on the news topic and runs on any set of probabilities. BSS changes sign with the reference: the same BS of 0.17 is +32% against a 50% baseline and -6.25% against a 20% one, which is why the baseline is frozen at logging time rather than chosen afterwards. See [references/14-预测台账.md](references/14-预测台账.md).
 
 ## Validation scope
 
