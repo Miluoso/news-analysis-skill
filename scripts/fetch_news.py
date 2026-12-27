@@ -211,9 +211,21 @@ def load_config(path):
 
 # ---------------- 抓取 ----------------
 
+def _direct_open(req, timeout):
+    """绕过系统代理直连：部分站点经本地代理会 TLS 握手超时，直连正常。
+
+    必须用新构造的 Request：失败过一次的 Request 复用时仍会握手超时。
+    """
+    fresh = urllib.request.Request(req.full_url, headers=dict(req.header_items()))
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    with opener.open(fresh, timeout=timeout) as resp:
+        return resp.read()
+
+
 def fetch(url, timeout=15, ua=DEFAULT_UA, retries=1):
-    """单源抓取，失败最多重试 1 次（共 2 次尝试）。"""
+    """单源抓取：失败最多重试 1 次（共 2 次尝试）；走了系统代理再失败时回退直连。"""
     last = None
+    proxies = urllib.request.getproxies()
     for attempt in range(retries + 1):
         req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": "application/rss+xml, application/xml, text/xml, */*"})
         try:
@@ -221,8 +233,13 @@ def fetch(url, timeout=15, ua=DEFAULT_UA, retries=1):
                 return resp.read()
         except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError) as e:
             last = e
-            if attempt < retries:
-                time.sleep(2)
+        if proxies:
+            try:
+                return _direct_open(req, timeout)
+            except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError) as e:
+                last = e
+        if attempt < retries:
+            time.sleep(2)
     raise last
 
 

@@ -247,3 +247,75 @@ class SourceHealthTest(unittest.TestCase):
                                             "domain": "domestic", "no_timestamp": True}]}
         entries, _, _ = self.fn.collect(cfg, dry_run=True)
         self.assertEqual(entries, [])
+
+class ProxyFallbackTest(unittest.TestCase):
+    """系统代理让站点握不上手时，回退直连。"""
+
+    def setUp(self):
+        import importlib
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+        self.fn = importlib.reload(importlib.import_module("fetch_news"))
+
+    def test_falls_back_to_direct_when_proxy_fails(self):
+        import urllib.error
+        import urllib.request
+        calls = {"direct": 0}
+        orig_open, orig_direct, orig_proxies = urllib.request.urlopen, self.fn._direct_open, urllib.request.getproxies
+
+        def boom(*a, **k):
+            raise urllib.error.URLError("handshake timed out")
+
+        def direct(req, timeout):
+            calls["direct"] += 1
+            return b"<rss/>"
+
+        urllib.request.urlopen, urllib.request.getproxies, self.fn._direct_open = boom, (lambda: {"https": "http://127.0.0.1:10809"}), direct
+        try:
+            self.assertEqual(self.fn.fetch("https://example.invalid/rss", retries=0), b"<rss/>")
+            self.assertEqual(calls["direct"], 1)
+        finally:
+            urllib.request.urlopen, urllib.request.getproxies, self.fn._direct_open = orig_open, orig_proxies, orig_direct
+
+    def test_no_proxy_does_not_try_direct(self):
+        import urllib.error
+        import urllib.request
+        calls = {"direct": 0}
+        orig_open, orig_direct, orig_proxies = urllib.request.urlopen, self.fn._direct_open, urllib.request.getproxies
+        urllib.request.urlopen = lambda *a, **k: (_ for _ in ()).throw(urllib.error.URLError("offline"))
+        urllib.request.getproxies, self.fn._direct_open = (lambda: {}), (lambda req, timeout: calls.__setitem__("direct", 1))
+        try:
+            with self.assertRaises(urllib.error.URLError):
+                self.fn.fetch("https://example.invalid/rss", retries=0)
+            self.assertEqual(calls["direct"], 0)
+        finally:
+            urllib.request.urlopen, urllib.request.getproxies, self.fn._direct_open = orig_open, orig_proxies, orig_direct
+    def test_direct_open_uses_fresh_request(self):
+        """失败过的 Request 复用会再次握手超时，直连要重新构造。"""
+        import urllib.request
+        captured = {}
+
+        class FakeResp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return b"ok"
+
+        class FakeOpener:
+            def open(self, req, timeout=None):
+                captured["req"] = req
+                return FakeResp()
+
+        orig = urllib.request.build_opener
+        urllib.request.build_opener = lambda *a, **k: FakeOpener()
+        try:
+            old = urllib.request.Request("https://x.invalid/rss", headers={"User-Agent": "u"})
+            self.assertEqual(self.fn._direct_open(old, 5), b"ok")
+            self.assertIsNot(captured["req"], old)
+            self.assertEqual(captured["req"].full_url, "https://x.invalid/rss")
+        finally:
+            urllib.request.build_opener = orig

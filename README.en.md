@@ -22,7 +22,7 @@ Point your agent's "install local skill" at the zip or at the cloned folder, the
 
 ## Validation
 
-Rules are not left to good intentions. `scripts/validate_report.py` turns the fifteen hard rules into executable checks (92 offline tests) and must run before a report is stored:
+Rules are not left to good intentions. `scripts/validate_report.py` turns the fifteen hard rules into executable checks (95 offline tests) and must run before a report is stored:
 
 ```bash
 python scripts/validate_report.py archive/daily/2026-12-12.md --mode full
